@@ -1,0 +1,1 @@
+var e={find:{wide:[720,480],compact:[358,500],below:560},build:{wide:[720,480],compact:[358,500],below:560},send:{wide:[440,460],compact:[358,415],below:430},close:{wide:[720,420],compact:[358,458],below:560},leadgen:{wide:[720,500],compact:[358,440],below:560}};export{e as t};

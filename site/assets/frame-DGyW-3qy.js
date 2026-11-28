@@ -1,0 +1,1 @@
+import{m as e}from"./demos-BGssczOi.js";import{n as t}from"./createLucideIcon-h-E1Ti3U.js";var n=t();function r({wide:t,url:r,wideStyle:i,compactStyle:a,children:o}){return t?(0,n.jsx)(e,{url:r,style:i,children:o}):(0,n.jsx)(`div`,{className:`wd-mcard`,style:a,children:o})}export{r as t};

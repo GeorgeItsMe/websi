@@ -1,0 +1,1 @@
+import{c as e}from"./button-CzOmRe3F.js";import{n as t}from"./createLucideIcon-h-E1Ti3U.js";var n=t();function r({className:t,...r}){return(0,n.jsx)(`div`,{"data-slot":`skeleton`,className:e(`animate-pulse rounded-md bg-accent`,t),...r})}export{r as t};
