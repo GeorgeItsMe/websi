@@ -1,4 +1,5 @@
-// Локальный сервер для копии сайта: node serve.mjs  →  http://localhost:4173
+// Локальный сервер: node serve.mjs → http://localhost:4173
+// Повторяет правила из vercel.json: /api/<путь> → site/api/<путь>.json, остальные пути → index.html.
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,10 +16,6 @@ const types = {
 
 http.createServer((req, res) => {
   const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  if (url === '/api/auth/me') {
-    res.writeHead(401, { 'content-type': 'application/json' });
-    return res.end('{"error":{"code":"unauthorized","message":"Sign in to continue"}}');
-  }
   let file = path.normalize(path.join(root, url));
   if (!file.startsWith(root)) { res.writeHead(403); return res.end(); }
   if (url.startsWith('/api/') && fs.existsSync(file + '.json')) file += '.json';

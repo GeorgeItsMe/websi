@@ -1,7 +1,7 @@
 {
-  "name": "webdesign.so",
-  "short_name": "webdesign",
-  "description": "Находите местные бизнесы без сайта, делайте им сайт и отправляйте предложение.",
+  "name": "вебси",
+  "short_name": "вебси",
+  "description": "Находи местные бизнесы без сайта, делай им сайт и отправляй предложение.",
   "start_url": "/app",
   "scope": "/",
   "display": "standalone",
