@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>вебси — кабинет (прототип)</title>
+<link rel="icon" href="../site/favicon.svg">
+<style>
+@font-face{font-family:Geist;src:url(../site/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2) format("woff2");font-weight:100 900;unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Geist;src:url(../site/assets/geist-latin-wght-normal-BgDaEnEv.woff2) format("woff2");font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2190-2193,U+2212}
+:root{
+  --bg:oklch(98.5% 0 0);--card:#fff;--fg:oklch(14.1% .005 286);--muted:oklch(48% .016 286);--soft:oklch(96.7% .001 286);
+  --border:oklch(91.2% .004 286);--primary:oklch(21% .006 286);--cta:oklch(50% .2 264);--cta-soft:oklch(96% .03 264);
+  --red:oklch(55% .22 27);--red-soft:oklch(96% .03 27);--amber:oklch(52% .13 70);--amber-soft:oklch(97% .05 85);
+  --green:oklch(52% .14 150);--green-soft:oklch(96% .04 150);--violet:oklch(50% .18 300);--violet-soft:oklch(96% .03 300);
+  --shadow:0 0 0 1px oklch(0% 0 0/.06),0 1px 2px -1px oklch(0% 0 0/.06),0 2px 4px 0 oklch(0% 0 0/.04);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font:14px/1.45 Geist,-apple-system,"Segoe UI",sans-serif;color:var(--fg);background:var(--bg);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+a{color:inherit}
+.app{display:grid;grid-template-columns:232px 1fr;height:100vh}
+
+/* сайдбар */
+.side{border-right:1px solid var(--border);background:#fff;display:flex;flex-direction:column;padding:16px 12px;gap:4px}
+.logo{display:flex;align-items:center;gap:2px;padding:2px 8px 16px}
+.logo img.m{height:34px}.logo img.w{height:26px;margin-left:-2px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--muted);font-weight:500;width:100%;text-align:left}
+.nav svg{width:17px;height:17px;flex:none}
+.nav:hover{background:var(--soft);color:var(--fg)}
+.nav.on{background:var(--soft);color:var(--fg)}
+.nav .n{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.nav .soon{margin-left:auto;font-size:10.5px;letter-spacing:.02em;padding:1px 6px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.nav.off{opacity:.62;cursor:default}.nav.off:hover{background:none;color:var(--muted)}
+.side hr{border:0;border-top:1px solid var(--border);margin:10px 4px}
+.plan{margin-top:auto;border-radius:12px;box-shadow:var(--shadow);padding:12px;display:grid;gap:8px}
+.plan b{font-weight:600}.plan small{color:var(--muted)}
+.bar{height:6px;border-radius:99px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--cta);border-radius:99px}
+.user{display:flex;align-items:center;gap:10px;padding:10px 8px 0}
+.user .av{width:30px;height:30px;border-radius:99px;background:var(--soft);display:grid;place-items:center;font-weight:600;font-size:12px}
+.user small{display:block;color:var(--muted);font-size:12px}
+
+/* основная часть */
+.main{overflow:auto;min-width:0}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 28px 60px}
+.proto{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--amber);background:var(--amber-soft);border-radius:8px;padding:7px 12px;margin-bottom:18px}
+h1{font-size:22px;letter-spacing:-.02em;margin:0;font-weight:650}
+.sub{color:var(--muted);margin:4px 0 0}
+.search{display:grid;grid-template-columns:1.3fr 1fr auto;gap:10px;margin:18px 0 22px;background:#fff;padding:10px;border-radius:14px;box-shadow:var(--shadow)}
+.field{display:grid;gap:2px;padding:6px 12px;border-radius:9px}
+.field:focus-within{background:var(--soft)}
+.field label{font-size:11.5px;color:var(--muted)}
+.field input{border:0;outline:0;background:none;font:inherit;font-weight:550;font-size:15px;padding:0;color:var(--fg);width:100%}
+.btn{display:inline-flex;align-items:center;gap:8px;height:auto;padding:0 20px;border-radius:10px;background:var(--cta);color:#fff;font-weight:600}
+.btn:hover{filter:brightness(1.08)}
+.btn{white-space:nowrap}
+.btn.sm{height:32px;padding:0 12px;border-radius:8px;font-size:13px}
+.btn.ghost{background:#fff;color:var(--fg);box-shadow:var(--shadow)}
+.btn.dark{background:var(--primary)}
+
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.tile{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:14px 16px;text-align:left;display:grid;gap:2px;position:relative;transition:box-shadow .15s,transform .15s}
+.tile:hover{transform:translateY(-1px)}
+.tile.on{box-shadow:0 0 0 2px var(--c),0 6px 16px -8px var(--c)}
+.tile .k{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12.5px;font-weight:500}
+.dot{width:8px;height:8px;border-radius:99px;background:var(--c);flex:none}
+.tile .v{font-size:30px;font-weight:650;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.15}
+.tile .d{font-size:12px;color:var(--muted)}
+
+.toolbar{display:flex;align-items:center;gap:10px;margin:26px 0 10px}
+.toolbar h2{font-size:15px;margin:0;font-weight:600}
+.toolbar .cnt{color:var(--muted)}
+.toolbar .sp{flex:1}
+.q{height:34px;border-radius:9px;border:1px solid var(--border);padding:0 12px;font:inherit;width:240px;background:#fff;outline:0}
+.q:focus{border-color:var(--cta)}
+.chk{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;user-select:none;cursor:pointer}
+
+.table{background:#fff;border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;font-weight:500;color:var(--muted);text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:oklch(98.6% .002 264)}
+tbody tr.sel{background:var(--cta-soft)}
+.name{font-weight:600;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat{color:var(--muted);font-size:12.5px;max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:550;white-space:nowrap;background:var(--cs);color:var(--c)}
+.why{color:var(--muted);font-size:12.5px;max-width:260px}
+.why .low{color:var(--amber)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.star{color:oklch(75% .16 80)}
+.src{display:flex;gap:4px}
+.src span{font-size:10.5px;font-weight:600;padding:2px 6px;border-radius:5px;background:var(--soft);color:var(--muted)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.empty img{height:110px;display:block;margin:0 auto 10px}
+
+/* панель лида */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:440px;background:#fff;box-shadow:-1px 0 0 var(--border),-24px 0 48px -24px oklch(0% 0 0/.18);transform:translateX(105%);transition:transform .22s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;z-index:5}
+.drawer.open{transform:none}
+.dh{padding:18px 20px 14px;border-bottom:1px solid var(--border);display:grid;gap:8px}
+.dh .x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:8px;color:var(--muted);font-size:18px}
+.dh .x:hover{background:var(--soft)}
+.dh h3{margin:0;font-size:18px;letter-spacing:-.01em;padding-right:34px}
+.db{padding:16px 20px;overflow:auto;display:grid;gap:18px;align-content:start;flex:1}
+.sec h4{margin:0 0 8px;font-size:11.5px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kv{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;font-size:13.5px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.verdict{border-radius:12px;padding:12px 14px;background:var(--cs);display:grid;gap:4px}
+.verdict b{color:var(--c)}
+.verdict ul{margin:2px 0 0;padding-left:18px;color:var(--fg);font-size:13px}
+.link{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;background:var(--soft);font-size:13px;text-decoration:none;overflow:hidden;margin-bottom:6px}
+.link span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--muted);flex:none}
+.df{padding:14px 20px;border-top:1px solid var(--border);display:grid;gap:8px}
+.df .btn{height:42px;justify-content:center}
+.df small{color:var(--muted);text-align:center}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.step{font-size:11.5px;text-align:center;padding:7px 4px;border-radius:8px;background:var(--soft);color:var(--muted)}
+.step.done{background:var(--green-soft);color:var(--green);font-weight:550}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--primary);color:#fff;padding:10px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1100px){.tiles{grid-template-columns:repeat(3,1fr)}.app{grid-template-columns:1fr}.side{display:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><img class="m" src="../site/brand/websi-mascot.webp" alt=""><img class="w" src="wordmark.svg" alt="вебси"></div>
+    <button class="nav on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Поиск бизнесов</button>
+    <button class="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Лиды<span class="n" id="navLeads"></span></button>
+    <button class="nav off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg>Сайты<span class="soon">скоро</span></button>
+    <button class="nav off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Сообщения<span class="soon">скоро</span></button>
+    <button class="nav off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Домены<span class="soon">скоро</span></button>
+    <hr>
+    <button class="nav off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Тариф и оплата</button>
+    <div class="plan">
+      <div><b>Плюс</b> <small>· 2 499 ₽/мес</small></div>
+      <div class="bar"><i id="quota"></i></div>
+      <small id="quotaText"></small>
+    </div>
+    <div class="user"><div class="av">Г</div><div>Георгий<small>пример аккаунта</small></div></div>
+  </aside>
+
+  <main class="main"><div class="wrap">
+    <div class="proto">Прототип кабинета. Таблица — настоящие данные последнего прогона сбора; кнопки «Найти» и «Сделать сайт» пока ничего не запускают.</div>
+    <h1>Поиск бизнесов</h1>
+    <p class="sub">Выбери нишу и город — вебси найдёт компании без сайта, только с соцсетями или с заброшенным сайтом.</p>
+
+    <div class="search">
+      <div class="field"><label for="niche">Ниша</label><input id="niche"></div>
+      <div class="field"><label for="city">Город</label><input id="city"></div>
+      <button class="btn" id="find">Найти</button>
+    </div>
+
+    <div class="tiles" id="tiles"></div>
+
+    <div class="toolbar">
+      <h2 id="listTitle">Лиды</h2><span class="cnt" id="cnt"></span>
+      <span class="sp"></span>
+      <label class="chk"><input type="checkbox" id="sure"> только уверенные</label>
+      <input class="q" id="q" placeholder="Название, телефон, адрес">
+    </div>
+    <div class="table"><table>
+      <thead><tr><th>Компания</th><th>Статус сайта</th><th>Почему</th><th>Телефон</th><th>Отзывы</th><th>Источник</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table><div class="empty" id="empty" hidden><img src="../site/brand/ui/empty.webp" alt="">Никого не нашлось. Сними фильтр или измени запрос.</div></div>
+  </div></main>
+</div>
+
+<aside class="drawer" id="drawer"></aside>
+<div class="toast" id="toast"></div>
+
+<script src="../pipeline/data/leads.js"></script>
+<script>
+const RUN = window.RUN || { niche: '', city: '', leads: [] };
+const ST = {
+  dead:        { t: 'Сайт не работает',  c: 'var(--red)',    cs: 'var(--red-soft)',    d: 'самые горячие' },
+  no_site:     { t: 'Нет сайта',         c: 'var(--cta)',    cs: 'var(--cta-soft)',    d: 'только карточка' },
+  social_only: { t: 'Только соцсети',    c: 'var(--violet)', cs: 'var(--violet-soft)', d: 'ВК, Telegram, WhatsApp' },
+  outdated:    { t: 'Устаревший сайт',   c: 'var(--amber)',  cs: 'var(--amber-soft)',  d: 'нет https или мобильной версии' },
+  unknown:     { t: 'Не определили',     c: 'var(--muted)',  cs: 'var(--soft)',        d: 'проверь вручную' },
+  ok:          { t: 'Сайт в порядке',    c: 'var(--green)',  cs: 'var(--green-soft)',  d: 'не наши клиенты' },
+};
+const LEAD = ['dead', 'no_site', 'social_only', 'outdated'];
+// Технические причины -> человеческий язык.
+const WHY = [
+  [/^parked:.*ист[её]к/, 'Срок регистрации домена истёк'], [/^parked:/, 'На домене заглушка или парковка'],
+  [/^dns_not_found/, 'Домен не существует'], [/^browser:ERR_TIMED_OUT/, 'Сайт не отвечает'], [/^browser:/, 'Сайт не открывается в браузере'],
+  [/^unreachable/, 'Сайт не отвечает'], [/^http_(\d+)/, m => 'Сайт отдаёт ошибку ' + m[1]], [/^empty_page/, 'Пустая страница'],
+  [/^redirect_to_parking/, 'Перенаправляет на парковку доменов'], [/^redirect_to_(social|aggregator)/, 'Домен ведёт в соцсеть или агрегатор'],
+  [/^no_links/, 'В карточке нет ни одной ссылки'], [/^only_social_links/, 'В карточке только соцсети и мессенджеры'],
+  [/^no_mobile_viewport/, 'Нет мобильной версии'], [/^no_https/, 'Нет https'], [/^https_broken/, 'Сертификат https не работает'],
+  [/^copyright_(\d+)/, m => 'Не обновлялся с ' + m[1] + ' года'], [/^last_modified_(\d+)/, m => 'Последнее изменение в ' + m[1]],
+  [/^legacy_markup/, 'Вёрстка двухтысячных'], [/^legacy_charset/, 'Старая кодировка'], [/^jquery_1x/, 'Очень старые скрипты'],
+  [/^builder_subdomain/, 'Страница на бесплатном конструкторе, своего домена нет'],
+  [/^blocked/, 'Сайт закрыт защитой от ботов'], [/^contacts_not_read/, 'Не удалось прочитать контакты карточки'],
+  [/^redirect_to:/, null], [/^до этого/, null], [/^not_checked/, 'Сайт не проверялся'],
+];
+const why = r => { for (const [re, t] of WHY) { const m = r.match(re); if (m) return typeof t === 'function' ? t(m) : t; } return r; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const $ = id => document.getElementById(id);
+const host = u => { try { const x = new URL(u); return decodeURI(x.host.replace(/^www\./, '') + (x.pathname.length > 1 ? x.pathname.replace(/\/$/, '') : '')); } catch { return u; } };
+const kindOf = u => /wa\.me|whatsapp/.test(u) ? 'WhatsApp' : /t\.me|telegram/.test(u) ? 'Telegram' : /vk\.(com|ru)/.test(u) ? 'ВКонтакте' : /youtube|rutube/.test(u) ? 'Видео' : /ok\.ru/.test(u) ? 'Одноклассники' : /max\.ru/.test(u) ? 'MAX' : /instagram/.test(u) ? 'Instagram' : 'Сайт';
+
+// Внутри статуса сначала уверенные, потом с большим числом отзывов.
+const ORD = ['dead', 'no_site', 'social_only', 'outdated', 'unknown', 'ok'];
+const leads = [...RUN.leads].sort((a, b) => ORD.indexOf(a.site.status) - ORD.indexOf(b.site.status) || (a.site.confidence === 'low') - (b.site.confidence === 'low') || (b.reviewCount ?? -1) - (a.reviewCount ?? -1)).map((l, i) => ({ ...l, i }));
+let filter = 'leads', query = '', sure = false, sel = null;
+
+$('niche').value = RUN.niche; $('city').value = RUN.city;
+const count = s => leads.filter(l => l.site.status === s).length;
+const hot = leads.filter(l => LEAD.includes(l.site.status)).length;
+$('navLeads').textContent = hot;
+$('quota').style.width = Math.min(100, hot / 500 * 100) + '%';
+$('quotaText').textContent = `${hot} из 500 лидов в этом месяце`;
+
+function tiles() {
+  const items = [['leads', { t: 'Все лиды', c: 'var(--primary)', d: `из ${leads.length} найденных компаний` }, hot], ...LEAD.map(s => [s, ST[s], count(s)])];
+  $('tiles').innerHTML = items.map(([k, s, n]) =>
+    `<button class="tile${filter === k ? ' on' : ''}" style="--c:${s.c}" data-f="${k}"><span class="k"><i class="dot"></i>${s.t}</span><span class="v">${n}</span><span class="d">${s.d}</span></button>`).join('');
+}
+function visible() {
+  const q = query.trim().toLowerCase();
+  return leads.filter(l => (filter === 'leads' ? LEAD.includes(l.site.status) : filter === 'all' ? true : l.site.status === filter)
+    && (!sure || l.site.confidence === 'high')
+    && (!q || [l.name, l.address, ...l.phones, ...l.urls].join(' ').toLowerCase().includes(q)));
+}
+function rows() {
+  const list = visible();
+  $('listTitle').textContent = filter === 'leads' ? 'Лиды' : filter === 'all' ? 'Все компании' : ST[filter].t;
+  $('cnt').textContent = list.length;
+  $('empty').hidden = !!list.length;
+  $('rows').innerHTML = list.map(l => {
+    const s = ST[l.site.status]; const rs = l.site.reasons.map(why).filter(Boolean);
+    return `<tr data-i="${l.i}" class="${sel === l.i ? 'sel' : ''}">
+      <td><div class="name">${esc(l.name)}</div><div class="cat">${esc(l.categories[0] || l.address)}</div></td>
+      <td><span class="badge" style="--c:${s.c};--cs:${s.cs}">${s.t}</span></td>
+      <td class="why">${esc(rs[0] || '')}${l.site.confidence === 'low' ? ' <span class="low">· под вопросом</span>' : ''}</td>
+      <td class="num">${esc(l.phones[0] || '—')}</td>
+      <td class="num">${l.reviewCount ? `<span class="star">★</span> ${l.rating ? (+l.rating).toFixed(1) : '—'} · ${l.reviewCount}` : '<span style="color:var(--muted)">нет</span>'}</td>
+      <td><div class="src">${l.sources.yandex ? '<span>Яндекс</span>' : ''}${l.sources.gis2 ? '<span>2ГИС</span>' : ''}</div></td>
+      <td><button class="btn sm ghost" data-make="${l.i}">Сделать сайт</button></td></tr>`;
+  }).join('');
+}
+function drawer() {
+  const el = $('drawer'); const l = leads[sel];
+  if (!l) { el.classList.remove('open'); return; }
+  const s = ST[l.site.status]; const rs = l.site.reasons.map(why).filter(Boolean);
+  const cards = l.cards.map(c => `<a class="link" href="${esc(c)}" target="_blank" rel="noopener"><span>${c.includes('2gis') ? 'Карточка в 2ГИС' : 'Карточка на Яндекс Картах'}</span><em>открыть ↗</em></a>`).join('');
+  const links = l.urls.map(u => `<a class="link" href="${esc(u)}" target="_blank" rel="noopener"><span>${esc(host(u))}</span><em>${kindOf(u)}</em></a>`).join('') || '<div style="color:var(--muted);font-size:13px">Ссылок в карточке нет</div>';
+  el.innerHTML = `<div class="dh"><button class="x" id="dx" aria-label="Закрыть">×</button>
+      <h3>${esc(l.name)}</h3><div><span class="badge" style="--c:${s.c};--cs:${s.cs}">${s.t}</span></div></div>
+    <div class="db">
+      <div class="verdict" style="--c:${s.c};--cs:${s.cs}"><b>${l.site.confidence === 'low' ? 'Похоже, что так, но проверь' : 'Что мы увидели'}</b><ul>${rs.map(r => `<li>${esc(r)}</li>`).join('')}</ul></div>
+      <div class="sec"><h4>Контакты</h4><dl class="kv">
+        <dt>Телефон</dt><dd>${l.phones.map(esc).join('<br>') || '—'}</dd>
+        ${l.emails?.length ? `<dt>Почта</dt><dd>${l.emails.map(esc).join('<br>')}</dd>` : ''}
+        <dt>Адрес</dt><dd>${esc(l.address || '—')}</dd>
+        <dt>Рубрики</dt><dd>${esc(l.categories.slice(0, 4).join(', ') || '—')}</dd>
+        <dt>Отзывы</dt><dd>${l.reviewCount ? `★ ${l.rating ? (+l.rating).toFixed(1) : '—'} · ${l.reviewCount}` : 'нет'}</dd></dl></div>
+      <div class="sec"><h4>Ссылки из карточки</h4>${links}</div>
+      <div class="sec"><h4>На картах</h4>${cards}</div>
+      <div class="sec"><h4>Что дальше</h4><div class="steps"><div class="step done">Найден</div><div class="step">Сайт</div><div class="step">Сообщение</div><div class="step">Сделка</div></div></div>
+    </div>
+    <div class="df"><button class="btn" data-make="${l.i}">Сделать сайт для этого бизнеса</button><small>Следующий этап: вебси соберёт сайт с их названием, телефоном и услугами</small></div>`;
+  el.classList.add('open');
+}
+let tt; function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 2600); }
+const render = () => { tiles(); rows(); drawer(); };
+
+document.addEventListener('click', e => {
+  const make = e.target.closest('[data-make]'); if (make) { e.stopPropagation(); toast('Генерация сайта — следующий этап, пока не подключена'); return; }
+  const t = e.target.closest('.tile'); if (t) { filter = filter === t.dataset.f && filter !== 'leads' ? 'leads' : t.dataset.f; sel = null; render(); return; }
+  const r = e.target.closest('tbody tr'); if (r) { sel = sel === +r.dataset.i ? null : +r.dataset.i; rows(); drawer(); return; }
+  if (e.target.id === 'dx') { sel = null; rows(); drawer(); return; }
+  if (e.target.id === 'find') toast('Запуск поиска из кабинета ещё не подключён: сбор идёт командой в терминале');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel !== null) { sel = null; rows(); drawer(); } });
+$('q').addEventListener('input', e => { query = e.target.value; rows(); });
+$('sure').addEventListener('change', e => { sure = e.target.checked; rows(); });
+render();
+</script>
+</body>
+</html>

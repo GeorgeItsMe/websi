@@ -2,3 +2,5 @@
 node_modules/
 .vercel/
 .env*
+pipeline/data/
+pipeline/.chrome-profile/

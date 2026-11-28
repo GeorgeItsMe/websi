@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Партнёрская программа — вебси</title>
+<meta name="description" content="Приводи друзей в вебси и получай до 40% с каждой их оплаты 12 месяцев. Другу — скидка 20% на первые 3 месяца.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="вебси">
+<meta property="og:title" content="Партнёрская программа вебси: до 40% с каждой оплаты">
+<meta property="og:description" content="Делись ссылкой — друг получает скидку 20%, ты получаешь процент с его оплат целый год.">
+<meta property="og:image" content="/og.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="canonical" href="/referral">
+<script>
+  // Тема как на главной: сохранённая или системная, до первой отрисовки.
+  (function () {
+    try {
+      var t = localStorage.getItem("theme") || "system";
+      if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.classList.add(t);
+      document.documentElement.style.colorScheme = t;
+    } catch (e) {}
+  })();
+</script>
+<style>
+@font-face{font-family:"Geist Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2) format("woff2-variations");unicode-range:U+301,U+400-45F,U+490-491,U+4B0-4B1,U+2116}
+@font-face{font-family:"Geist Variable";font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/geist-latin-wght-normal-BgDaEnEv.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+20BD,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --bg:oklch(100% 0 0);--fg:oklch(14.1% .005 285.823);--card:oklch(100% 0 0);--muted:oklch(96.7% .001 286.375);
+  --muted-fg:oklch(48% .016 285.938);--border:oklch(91.2% .004 286.32);--cta:oklch(50% .2 264);--cta-fg:oklch(99% 0 0);
+  --violet:#7c5cff;--violet-soft:oklch(95% .035 290);--success:oklch(52% .14 150);--success-soft:oklch(96% .04 150);
+  --shadow:0 0 0 1px oklch(0% 0 0/.06),0 1px 2px -1px oklch(0% 0 0/.06),0 2px 4px 0 oklch(0% 0 0/.04);
+  --font:"Geist Variable",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+.dark{
+  --bg:oklch(17.5% .004 285.9);--fg:oklch(97.5% 0 0);--card:oklch(20.5% .005 285.9);--muted:oklch(25.5% .006 286.033);
+  --muted-fg:oklch(74% .012 286.067);--border:oklch(100% 0 0/.14);--cta:oklch(72% .14 264);--cta-fg:oklch(17% .02 264);
+  --violet-soft:oklch(28% .06 290);--success:oklch(75% .15 150);--success-soft:oklch(28% .05 150);
+  --shadow:0 0 0 1px oklch(100% 0 0/.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--fg);line-height:1.5;-webkit-font-smoothing:antialiased;font-feature-settings:"ss01","cv11"}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1200px,100% - 32px);margin:0 auto;padding:0 16px}
+@media (min-width:640px){.wrap{width:min(1200px,100%);padding:0 24px}}
+@media (min-width:1024px){.wrap{padding:0 32px}}
+h1,h2,h3{font-weight:500;letter-spacing:-.025em;line-height:1.08;text-wrap:balance}
+h2{font-size:30px}
+@media (min-width:768px){h2{font-size:44px}}
+.lead{font-size:18px;line-height:1.55;color:var(--muted-fg);text-wrap:pretty}
+.muted{color:var(--muted-fg)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border-radius:.5rem;font-weight:500;font-size:15px;white-space:nowrap;transition:background-color .15s,transform .15s}
+.btn:active{transform:scale(.97)}
+.btn-cta{background:var(--cta);color:var(--cta-fg);box-shadow:0 1px 2px rgb(0 0 0/.08)}
+.btn-cta:hover{background:color-mix(in oklch,var(--cta) 90%,transparent)}
+.btn-ghost{color:var(--muted-fg)}
+.btn-ghost:hover{color:var(--fg)}
+.pill{display:inline-flex;align-items:center;gap:.55rem;padding:.35rem .9rem .35rem .4rem;border-radius:999px;border:1px solid var(--border);background:var(--card);font-size:14px;color:var(--muted-fg)}
+.pill b{display:inline-grid;place-items:center;height:1.6rem;padding:0 .6rem;border-radius:999px;background:var(--violet);color:#fff;font-weight:600;font-size:12.5px}
+section{padding:72px 0}
+@media (min-width:768px){section{padding:96px 0}}
+.center{text-align:center;max-width:44rem;margin:0 auto}
+.center .lead{margin:20px auto 0;max-width:36rem}
+
+/* header — same as the landing */
+header{position:sticky;top:0;z-index:40;background:color-mix(in oklch,var(--bg) 86%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+header .wrap{display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;height:64px}
+@media (min-width:1024px){header .wrap{grid-template-columns:1fr auto 1fr}}
+header .logo{display:flex;align-items:center;min-height:44px;justify-self:start}
+header nav{display:none;gap:16px}
+@media (min-width:1024px){header nav{display:flex}}
+header nav a{padding:8px 12px;border-radius:.375rem;font-size:14px;color:var(--muted-fg);transition:color .15s}
+header nav a:hover,header nav a[aria-current]{color:var(--fg)}
+header nav a[aria-current]{font-weight:500}
+.hdr-right{display:flex;align-items:center;gap:4px;justify-self:end}
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;border-radius:.375rem;background:none;border:0;color:var(--fg);cursor:pointer}
+.icon-btn:hover{background:var(--muted)}
+.icon-btn svg{width:16px;height:16px}
+.dark .sun,html:not(.dark) .moon{display:none}
+.hdr-right .btn{height:36px;padding:0 14px;font-size:14px}
+.hdr-right .signin{color:var(--fg)}
+.hide-sm{display:none}
+@media (min-width:768px){.hide-sm{display:inline-flex}}
+
+/* hero */
+.hero .wrap{display:grid;gap:48px;align-items:center;padding-top:24px}
+@media (min-width:1024px){.hero .wrap{grid-template-columns:1.15fr 1fr;padding-top:40px}}
+.hero h1{font-size:40px;letter-spacing:-.035em;line-height:1.02;margin:24px 0 20px}
+@media (min-width:640px){.hero h1{font-size:56px}}
+.hero .lead{max-width:32rem;font-size:19px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:32px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:40px;max-width:520px}
+.facts div{border-left:2px solid var(--violet);padding:2px 0 2px 12px}
+.facts b{display:block;font-size:24px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+@media (max-width:480px){.facts{gap:8px}.facts b{font-size:19px}.facts div{padding-left:9px}}
+.facts span{font-size:13px;color:var(--muted-fg)}
+.hero-art{position:relative;max-width:540px;margin:0 auto;width:100%;padding:84px 0 72px}
+.hero-art .blob{position:absolute;inset:16% 2% 10%;border-radius:46% 54% 50% 50%/55% 50% 50% 45%;background:var(--violet-soft)}
+.hero-art img{position:relative;width:100%;height:auto}
+.chip{position:absolute;background:var(--card);border-radius:14px;padding:10px 14px;box-shadow:0 0 0 1px var(--border),0 16px 32px -20px rgb(0 0 0/.35);font-size:13px;line-height:1.35}
+.chip b{display:block;font-size:17px;font-weight:600}
+.chip .plus{color:var(--success)}
+.chip-1{left:4%;top:0}
+.chip-2{right:2%;bottom:0}
+
+/* steps */
+.steps{display:grid;gap:16px;margin-top:56px}
+@media (min-width:768px){.steps{grid-template-columns:repeat(4,1fr)}}
+.step{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:24px}
+.step-art{display:block;height:112px;width:auto;margin:-6px 0 16px -8px}
+.step-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.step i{flex:none;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:999px;background:var(--fg);color:var(--bg);font-style:normal;font-weight:600;font-size:13px}
+.step h3{font-size:19px;letter-spacing:-.015em}
+.step p{font-size:15px;color:var(--muted-fg)}
+
+/* two sides */
+.sides{display:grid;gap:16px;margin-top:128px}
+@media (min-width:768px){.sides{grid-template-columns:1fr 1fr}}
+.side{position:relative;border-radius:20px;padding:32px;background:var(--muted)}
+.side-art{position:absolute;right:22px;top:-98px;height:124px;width:auto;pointer-events:none}
+.side small{display:block}
+@media (max-width:480px){.side-art{height:100px;top:-80px;right:14px}}
+.sides{row-gap:112px}
+.side.you{background:var(--violet-soft)}
+.side small{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-fg)}
+.side h3{font-size:28px;margin:10px 0 20px}
+.side ul{list-style:none;display:grid;gap:12px}
+.side li{display:flex;gap:12px;font-size:16px}
+.side li:before{content:"";flex:none;width:20px;height:20px;margin-top:2px;border-radius:999px;background:var(--success) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+
+/* levels */
+.levels{display:grid;gap:16px;margin-top:56px}
+@media (min-width:640px){.levels{grid-template-columns:1fr 1fr}}
+@media (min-width:1024px){.levels{grid-template-columns:repeat(4,1fr)}}
+.level{background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:20px 22px 24px;display:flex;flex-direction:column}
+.level img{height:124px;width:auto;margin:4px auto 14px}
+.level .pct{font-size:44px;font-weight:600;letter-spacing:-.03em;line-height:1}
+.level h3{font-size:20px;margin:10px 0 4px}
+.level .who{font-size:14px;color:var(--muted-fg)}
+.level ul{list-style:none;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);display:grid;gap:8px;font-size:14px;color:var(--muted-fg)}
+.level.top{box-shadow:0 0 0 2px var(--violet)}
+.note{margin-top:20px;font-size:14px;color:var(--muted-fg);text-align:center}
+
+/* calculator */
+.calc{margin-top:56px;display:grid;gap:16px}
+@media (min-width:900px){.calc{grid-template-columns:1.1fr 1fr}}
+.calc-in,.calc-out{border-radius:20px;padding:32px}
+.calc-in{background:var(--card);box-shadow:var(--shadow)}
+.calc-out{background:var(--fg);color:var(--bg)}
+.field{margin-bottom:28px}
+.field label{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;color:var(--muted-fg);margin-bottom:12px}
+.field label output{font-size:28px;font-weight:600;color:var(--fg);letter-spacing:-.02em}
+input[type=range]{width:100%;accent-color:var(--violet);height:28px}
+.tariffs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (min-width:520px){.tariffs{grid-template-columns:repeat(4,1fr)}}
+.tariffs label{display:block;cursor:pointer}
+.tariffs input{position:absolute;opacity:0;pointer-events:none}
+.tariffs span{display:block;border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:14px;transition:border-color .15s,background-color .15s}
+.tariffs span b{display:block;font-size:15px;color:var(--fg)}
+.tariffs input:checked+span{border-color:var(--violet);background:var(--violet-soft)}
+.tariffs input:focus-visible+span{outline:3px solid color-mix(in oklch,var(--violet) 45%,transparent)}
+.calc-out small{font-size:13px;opacity:.65}
+.calc-out .big{font-size:56px;font-weight:600;letter-spacing:-.035em;line-height:1;margin:8px 0 6px}
+.calc-out .row{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid color-mix(in oklch,var(--bg) 18%,transparent);font-size:15px}
+.calc-out .row b{font-weight:600}
+.calc-out .lvl{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:6px 12px;border-radius:999px;background:var(--violet);color:#fff;font-size:13px;font-weight:600}
+.calc-out p{margin-top:16px;font-size:13px;opacity:.65;line-height:1.5}
+
+/* payouts */
+.pay{display:grid;gap:16px;margin-top:56px}
+@media (min-width:768px){.pay{grid-template-columns:repeat(3,1fr)}}
+.pay div{border-top:2px solid var(--fg);padding-top:20px}
+.pay h3{font-size:19px;margin-bottom:8px}
+.pay p{font-size:15px;color:var(--muted-fg)}
+.ways{margin-top:40px;border-radius:20px;background:var(--muted);padding:8px 24px}
+.ways .w{display:grid;gap:4px;padding:18px 0;border-bottom:1px solid var(--border)}
+.ways .w:last-child{border-bottom:0}
+@media (min-width:768px){.ways .w{grid-template-columns:220px 1fr auto;gap:24px;align-items:center}}
+.ways b{font-weight:600}
+.ways span{color:var(--muted-fg);font-size:15px}
+.ways em{font-style:normal;font-size:14px;font-weight:600;color:var(--success)}
+
+/* audience */
+.who-grid{display:grid;gap:16px;margin-top:56px}
+@media (min-width:768px){.who-grid{grid-template-columns:repeat(4,1fr)}}
+.who-card{border-radius:16px;background:var(--card);box-shadow:var(--shadow);padding:24px}
+.who-card{display:flex;flex-direction:column}
+.who-art{display:block;align-self:flex-start;height:112px;width:auto;margin:-6px 0 18px -8px}
+.who-card h3{font-size:18px;margin:0 0 8px;letter-spacing:-.015em}
+.who-card p{font-size:15px;color:var(--muted-fg)}
+
+/* rules */
+.rules{display:grid;gap:16px;margin-top:56px}
+@media (min-width:768px){.rules{grid-template-columns:1fr 1fr}}
+.rules div{border-radius:20px;padding:28px;background:var(--card);box-shadow:var(--shadow)}
+.rules h3{font-size:20px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.rules ul{list-style:none;display:grid;gap:10px;font-size:15px;color:var(--muted-fg)}
+.rules li{padding-left:22px;position:relative}
+.rules .ok li:before{content:"✓";position:absolute;left:0;color:var(--success);font-weight:700}
+.rules .no li:before{content:"✕";position:absolute;left:0;color:oklch(58% .2 27);font-weight:700}
+.dot-ok,.dot-no{width:10px;height:10px;border-radius:999px;background:var(--success)}
+.dot-no{background:oklch(58% .2 27)}
+
+/* faq */
+.faq{max-width:42rem;margin:56px auto 0;border-top:1px solid var(--border)}
+.faq details{border-bottom:1px solid var(--border)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:16px;align-items:center;padding:20px 0;font-size:18px;font-weight:500;letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font-size:22px;font-weight:300;color:var(--muted-fg);transition:transform .2s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq p{padding:0 0 22px;color:var(--muted-fg);line-height:1.6;max-width:62ch}
+
+/* final */
+.final .box{border-radius:28px;background:#7559ff;color:#fff;padding:48px 28px 40px;display:grid;gap:28px;align-items:center;overflow:hidden;position:relative}
+@media (min-width:900px){.final .box{grid-template-columns:1.5fr 1fr;padding:64px 72px 64px 80px;gap:32px;min-height:400px}}
+.final h2{color:#fff}
+.final p{color:rgb(255 255 255/.9);font-size:18px;line-height:1.55;margin-top:16px;max-width:36rem}
+.final .btn{background:#fff;color:#1d1856;margin-top:32px;height:52px;padding:0 26px}
+.final img{height:auto;width:min(300px,78%);justify-self:center}
+@media (min-width:900px){.final img{width:auto;height:280px}}
+
+footer{border-top:1px solid var(--border)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px 32px;padding-top:40px;padding-bottom:max(40px,env(safe-area-inset-bottom));font-size:14px;color:var(--muted-fg)}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 24px}
+footer a:hover{color:var(--fg)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="/" aria-label="вебси — главная"><svg viewBox="0 0 328.44 100" width="105.10079999999999" height="32" fill="currentColor" focusable="false" class="shrink-0" aria-hidden="true"><image href="/brand/websi-mascot.webp" width="129.42" height="100"></image><path d="M141.49 75.21L141.49 38.7L157.54 38.7Q159.13 38.7 160.72 38.89Q162.31 39.08 163.52 39.41Q166.3 40.19 168.26 42.51Q170.22 44.82 170.22 48.67Q170.22 50.87 169.54 52.38Q168.86 53.88 167.68 54.96Q167.14 55.43 166.53 55.81Q165.92 56.18 165.32 56.38Q166.57 56.58 167.78 57.26Q169.64 58.24 170.84 60.08Q172.04 61.92 172.04 65Q172.04 68.68 170.25 71.17Q168.46 73.65 165.18 74.56Q163.9 74.94 162.29 75.07Q160.69 75.21 159.1 75.21ZM148.65 69.63L158.66 69.63Q159.37 69.63 160.28 69.49Q161.19 69.36 161.9 69.12Q163.42 68.65 164.08 67.4Q164.74 66.15 164.74 64.73Q164.74 62.8 163.73 61.64Q162.71 60.47 161.16 60.13Q160.48 59.9 159.67 59.86Q158.86 59.83 158.29 59.83L148.65 59.83ZM148.65 54.15L156.56 54.15Q157.54 54.15 158.56 54.03Q159.57 53.91 160.31 53.61Q161.63 53.1 162.27 51.9Q162.92 50.7 162.92 49.28Q162.92 47.73 162.21 46.51Q161.5 45.29 160.08 44.82Q159.1 44.48 157.83 44.43Q156.56 44.38 156.22 44.38L148.65 44.38ZM194.99 76.22Q189.55 76.22 185.44 73.84Q181.34 71.45 179.06 67.18Q176.77 62.9 176.77 57.26Q176.77 51.28 179.02 46.88Q181.27 42.49 185.29 40.09Q189.31 37.69 194.65 37.69Q200.23 37.69 204.15 40.28Q208.07 42.86 210.02 47.63Q211.96 52.39 211.55 58.95L204.49 58.95L204.49 56.38Q204.42 50.03 202.07 46.98Q199.72 43.94 194.92 43.94Q189.62 43.94 186.95 47.29Q184.28 50.63 184.28 56.96Q184.28 62.97 186.95 66.27Q189.62 69.56 194.65 69.56Q197.97 69.56 200.38 68.06Q202.8 66.55 204.15 63.75L211.08 65.95Q208.95 70.85 204.62 73.53Q200.3 76.22 194.99 76.22ZM181.98 58.95L181.98 53.44L208.04 53.44L208.04 58.95ZM234.13 76.25Q228.93 76.22 225.28 73.99Q221.62 71.76 219.58 67.55Q217.54 63.34 217.2 57.39Q217.03 54.52 217.23 51.02Q217.43 47.53 217.99 44.25Q218.55 40.97 219.43 38.77Q220.41 36.34 222.1 34.29Q223.79 32.25 225.82 30.86Q227.98 29.38 230.62 28.55Q233.25 27.72 236.14 27.25Q239.03 26.77 241.99 26.42Q244.95 26.06 247.75 25.52L248.43 31.84Q246.57 32.28 244.05 32.55Q241.53 32.82 238.85 33.16Q236.16 33.5 233.73 34.11Q231.29 34.72 229.5 35.83Q226.97 37.39 225.63 40.36Q224.3 43.33 224.02 46.82Q226.12 43.64 229.36 42.24Q232.61 40.83 236.09 40.83Q240.96 40.83 244.49 43.13Q248.02 45.43 249.91 49.38Q251.81 53.34 251.81 58.34Q251.81 63.75 249.59 67.79Q247.38 71.83 243.39 74.07Q239.4 76.32 234.13 76.25ZM234.5 69.6Q239.37 69.6 241.85 66.59Q244.34 63.58 244.34 58.58Q244.34 53.44 241.77 50.5Q239.2 47.56 234.5 47.56Q229.74 47.56 227.22 50.5Q224.7 53.44 224.7 58.58Q224.7 63.78 227.24 66.69Q229.77 69.6 234.5 69.6ZM274.86 76.22Q269.25 76.22 265.33 73.72Q261.41 71.22 259.33 66.86Q257.25 62.5 257.22 56.96Q257.25 51.31 259.38 46.97Q261.51 42.62 265.46 40.16Q269.42 37.69 274.96 37.69Q280.94 37.69 285.18 40.66Q289.43 43.64 290.78 48.81L283.75 50.84Q282.7 47.76 280.32 46.05Q277.93 44.35 274.86 44.35Q271.38 44.35 269.15 45.99Q266.92 47.63 265.83 50.47Q264.75 53.3 264.72 56.96Q264.75 62.6 267.3 66.08Q269.86 69.56 274.86 69.56Q278.27 69.56 280.38 67.99Q282.5 66.42 283.61 63.48L290.78 65.17Q288.99 70.51 284.86 73.36Q280.74 76.22 274.86 76.22ZM328.43 38.7L328.43 75.21L321.64 75.21L321.64 49.82L303.38 75.21L297.64 75.21L297.64 38.7L304.43 38.7L304.43 63.58L322.72 38.7Z"></path></svg></a>
+    <nav aria-label="Разделы">
+      <a href="/#find">Как это работает</a>
+      <a href="/#rank-and-rent">Сайты под аренду</a>
+      <a href="/#pricing">Цены</a>
+      <a href="/referral" aria-current="page">Партнёрам</a>
+    </nav>
+    <div class="hdr-right">
+      <button class="icon-btn" type="button" id="theme" aria-label="Переключить тему">
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></svg>
+      </button>
+      <a class="btn btn-ghost signin" href="/login">Войти</a>
+      <a class="btn btn-cta hide-sm" href="/signup?next=%2Fapp%2Freferral">Стать партнёром</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="pill"><b>до 40%</b>Партнёрская программа вебси</span>
+      <h1>Приводи друзей&nbsp;— получай процент с&nbsp;их оплат целый год</h1>
+      <p class="lead">Делись своей ссылкой с фрилансерами и веб-студиями. Друг получает скидку 20% на первые три месяца, а ты — от 25 до 40% с каждой его оплаты в течение 12 месяцев.</p>
+      <div class="cta">
+        <a class="btn btn-cta" href="/signup?next=%2Fapp%2Freferral">Получить свою ссылку →</a>
+        <a class="btn btn-ghost" href="#how">Как это работает ↓</a>
+      </div>
+      <div class="facts">
+        <div><b>до 40%</b><span>с каждой оплаты</span></div>
+        <div><b>12 мес.</b><span>платим за каждого друга</span></div>
+        <div><b>от 1&nbsp;000&nbsp;₽</b><span>можно вывести</span></div>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="blob"></div>
+      <img src="/brand/referral/websi-referral-high-five.webp" alt="" width="1078" height="440">
+      <div class="chip chip-1"><span class="muted">Друг оплатил «Плюс»</span><b class="plus">+ 750 ₽ тебе</b></div>
+      <div class="chip chip-2"><span class="muted">Начислено за месяц</span><b>18 740 ₽</b></div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="center">
+      <h2>Как это работает</h2>
+      <p class="lead">Четыре шага — и каждый оплаченный месяц друга приносит тебе деньги.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><img class="step-art" src="/brand/referral/websi-ref-step-link.webp" alt="" width="388" height="300"><div class="step-h"><i>1</i><h3>Возьми ссылку</h3></div><p>Зарегистрируйся — ссылка и промокод появятся в кабинете в разделе «Партнёрам». Платить за вебси самому не обязательно.</p></div>
+      <div class="step"><img class="step-art" src="/brand/referral/websi-ref-step-share.webp" alt="" width="466" height="300"><div class="step-h"><i>2</i><h3>Поделись</h3></div><p>В Telegram-канале, чате фрилансеров, видео на YouTube или просто с коллегой, которому нужны клиенты.</p></div>
+      <div class="step"><img class="step-art" src="/brand/referral/websi-ref-step-discount.webp" alt="" width="385" height="300"><div class="step-h"><i>3</i><h3>Друг платит со скидкой</h3></div><p>По твоей ссылке или промокоду он получает −20% на первые три месяца любого тарифа.</p></div>
+      <div class="step"><img class="step-art" src="/brand/referral/websi-ref-step-income.webp" alt="" width="392" height="300"><div class="step-h"><i>4</i><h3>Ты получаешь процент</h3></div><p>25–40% с каждой его оплаты 12 месяцев. Деньги видны в кабинете сразу после оплаты.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="center">
+      <h2>Выгодно обоим</h2>
+      <p class="lead">Друг экономит на старте, ты зарабатываешь, пока он пользуется сервисом.</p>
+    </div>
+    <div class="sides">
+      <div class="side">
+        <img class="side-art" src="/brand/referral/websi-referral-gift.webp" alt="" width="482" height="360">
+        <small>Что получает друг</small>
+        <h3>Скидка 20% на 3 месяца</h3>
+        <ul>
+          <li>Действует на любой тариф — от «Старта» до «Макса»</li>
+          <li>Подключается автоматически по ссылке или промокоду</li>
+          <li>Можно сменить тариф — скидка сохранится до конца трёх месяцев</li>
+        </ul>
+      </div>
+      <div class="side you">
+        <img class="side-art" src="/brand/referral/websi-referral-reward.webp" alt="" width="585" height="360">
+        <small>Что получаешь ты</small>
+        <h3>До 40% с каждой оплаты</h3>
+        <ul>
+          <li>Процент с каждого платежа друга в течение 12 месяцев</li>
+          <li>+1 000 ₽ бонусом за первого оплатившего друга</li>
+          <li>Вывод деньгами или бонусами на баланс вебси с надбавкой +20%</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="levels">
+  <div class="wrap">
+    <div class="center">
+      <h2>Чем больше друзей, тем выше процент</h2>
+      <p class="lead">Уровень зависит от числа активных друзей — тех, кто платил за последние 30 дней. Новый процент действует со следующей же оплаты.</p>
+    </div>
+    <div class="levels">
+      <div class="level"><img src="/brand/referral/websi-ref-level-friend.webp" alt="" width="415" height="300"><div class="pct">25%</div><h3>Друг</h3><p class="who">1–4 активных друга</p><ul><li>Ссылка и промокод</li><li>Статистика переходов и оплат</li></ul></div>
+      <div class="level"><img src="/brand/referral/websi-ref-level-partner.webp" alt="" width="394" height="300"><div class="pct">30%</div><h3>Партнёр</h3><p class="who">5–19 активных друзей</p><ul><li>Готовые тексты и баннеры</li><li>Ссылки с метками для каждой площадки</li></ul></div>
+      <div class="level"><img src="/brand/referral/websi-ref-level-pro.webp" alt="" width="401" height="300"><div class="pct">35%</div><h3>Профи</h3><p class="who">20–49 активных друзей</p><ul><li>Свой промокод, например IVAN20</li><li>Выплаты каждую неделю</li></ul></div>
+      <div class="level top"><img src="/brand/referral/websi-ref-level-ambassador.webp" alt="" width="391" height="300"><div class="pct">40%</div><h3>Амбассадор</h3><p class="who">50+ активных друзей</p><ul><li>Личный менеджер</li><li>Ранний доступ к новым функциям</li><li>Совместные эфиры и розыгрыши</li></ul></div>
+    </div>
+    <p class="note">Уровень не сгорает сразу: если друзей стало меньше, у тебя есть 30 дней, чтобы вернуться на прежний.</p>
+  </div>
+</section>
+
+<section id="calc">
+  <div class="wrap">
+    <div class="center">
+      <h2>Посчитай свой доход</h2>
+      <p class="lead">Сколько друзей ты приведёшь и на каком тарифе они будут работать?</p>
+    </div>
+    <div class="calc">
+      <div class="calc-in">
+        <div class="field">
+          <label for="friends">Друзей оплачивают вебси <output id="friendsOut">10</output></label>
+          <input id="friends" type="range" min="1" max="100" value="10">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Их тариф</label>
+          <div class="tariffs" role="radiogroup" aria-label="Тариф друзей">
+            <label><input type="radio" name="t" value="1299"><span><b>Старт</b>1 299 ₽/мес</span></label>
+            <label><input type="radio" name="t" value="2499" checked><span><b>Плюс</b>2 499 ₽/мес</span></label>
+            <label><input type="radio" name="t" value="7490"><span><b>Про</b>7 490 ₽/мес</span></label>
+            <label><input type="radio" name="t" value="15990"><span><b>Макс</b>15 990 ₽/мес</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="calc-out" aria-live="polite">
+        <small>Ты получаешь каждый месяц</small>
+        <div class="big" id="monthly">7 497 ₽</div>
+        <span class="lvl" id="level">Уровень «Партнёр» · 30%</span>
+        <div style="margin-top:24px">
+          <div class="row"><span>За первые 12 месяцев</span><b id="yearly">86 466 ₽</b></div>
+          <div class="row"><span>С одного друга за год</span><b id="perFriend">8 547 ₽</b></div>
+        </div>
+        <p>Расчёт с учётом скидки 20% для друзей в первые три месяца и бонуса 1 000 ₽ за первого оплатившего. Если брать выплаты бонусами на баланс, сумма будет на 20% больше.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="payouts">
+  <div class="wrap">
+    <div class="center">
+      <h2>Как получить деньги</h2>
+      <p class="lead">Всё начисленное видно в кабинете: переходы, регистрации, оплаты и сумма к выводу.</p>
+    </div>
+    <div class="pay">
+      <div><h3>14 дней на проверку</h3><p>Начисление появляется сразу после оплаты друга и становится доступным через 14 дней — на случай возврата.</p></div>
+      <div><h3>Вывод от 1 000 ₽</h3><p>Заявку обрабатываем за 3 рабочих дня. На уровне «Профи» и выше — выплаты каждую неделю автоматически.</p></div>
+      <div><h3>Без потолка</h3><p>Ограничений по сумме нет: сколько друзей приведёшь, столько и получишь.</p></div>
+    </div>
+    <div class="ways">
+      <div class="w"><b>Самозанятым</b><span>На карту любого банка по СБП. Чек в «Мой налог» формируешь сам — мы подскажем как.</span><em>деньгами</em></div>
+      <div class="w"><b>ИП и компаниям</b><span>По счёту и договору-оферте, закрывающие документы — через ЭДО.</span><em>деньгами</em></div>
+      <div class="w"><b>Без статуса</b><span>Бонусами на баланс вебси: ими можно оплачивать свой тариф. К сумме добавляем +20%.</span><em>бонусы +20%</em></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="center">
+      <h2>Кому подойдёт</h2>
+      <p class="lead">Показывай вебси своей аудитории, ученикам или коллегам&nbsp;— и&nbsp;получай процент с&nbsp;их оплат.</p>
+    </div>
+    <div class="who-grid">
+      <div class="who-card"><img class="who-art" src="/brand/referral/websi-audience-creators.webp" alt="" width="382" height="300"><h3>Креаторы и монтажёры</h3><p>Снимай обзоры, делай нарезки демонстраций вебси для Reels, Shorts и&nbsp;TikTok. Добавляй свою ссылку и получай процент с&nbsp;оплат.</p></div>
+      <div class="who-card"><img class="who-art" src="/brand/referral/websi-audience-communities.webp" alt="" width="393" height="300"><h3>Авторы каналов и сообществ</h3><p>Рассказывай о вебси в канале или сообществе про дизайн, фриланс и&nbsp;ИИ. Помогай аудитории находить клиентов и получай вознаграждение.</p></div>
+      <div class="who-card"><img class="who-art" src="/brand/referral/websi-audience-educators.webp" alt="" width="396" height="300"><h3>Преподаватели и менторы</h3><p>Показывай вебси на занятиях по веб-дизайну и продажам. Давай ученикам инструмент для поиска первых клиентов и свою ссылку со скидкой.</p></div>
+      <div class="who-card"><img class="who-art" src="/brand/referral/websi-audience-professionals.webp" alt="" width="396" height="300"><h3>Фрилансеры и студии</h3><p>Делись вебси с коллегами, партнёрами и подрядчиками. Получай процент с&nbsp;оплат тех, кто пришёл по твоей ссылке.</p></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="center">
+      <h2>Честные правила</h2>
+      <p class="lead">Платим только за реальных людей, которые пришли благодаря тебе.</p>
+    </div>
+    <div class="rules">
+      <div class="ok"><h3><span class="dot-ok"></span>Можно</h3><ul>
+        <li>Делиться ссылкой в соцсетях, каналах и чатах, где это разрешено</li>
+        <li>Снимать обзоры, разборы и обучающие видео про вебси</li>
+        <li>Рассылать ссылку по своей базе подписчиков, которые на неё согласились</li>
+        <li>Запускать рекламу на свои материалы — с маркировкой по закону о рекламе</li>
+      </ul></div>
+      <div class="no"><h3><span class="dot-no"></span>Нельзя</h3><ul>
+        <li>Регистрироваться по своей же ссылке или заводить фейковые аккаунты</li>
+        <li>Рассылать спам в личные сообщения и комментарии</li>
+        <li>Покупать рекламу по запросам со словом «вебси» в поисковиках</li>
+        <li>Выдавать себя за команду вебси или обещать то, чего нет в сервисе</li>
+      </ul></div>
+    </div>
+    <p class="note">За нарушения начисления по таким друзьям обнуляются, а при повторе мы закрываем партнёрский кабинет.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="center"><h2>Частые вопросы</h2></div>
+    <div class="faq">
+      <details><summary>Нужно ли самому платить за вебси, чтобы участвовать?</summary><p>Нет. Достаточно зарегистрироваться — ссылка и промокод появятся в разделе «Партнёрам» в кабинете.</p></details>
+      <details><summary>Как друг закрепляется за мной?</summary><p>Когда он переходит по твоей ссылке, мы запоминаем это на 60 дней. Если он вводит твой промокод при оплате, он закрепляется за тобой, даже если до этого переходил по чужой ссылке. После первой оплаты друг закрепляется за тобой на 12 месяцев.</p></details>
+      <details><summary>Что будет, если друг отменит подписку, а потом вернётся?</summary><p>Если он вернётся в течение тех же 12 месяцев с первой оплаты, процент продолжит начисляться.</p></details>
+      <details><summary>Друг перешёл на тариф дороже — мне начислят больше?</summary><p>Да. Процент считается от суммы, которую друг фактически заплатил.</p></details>
+      <details><summary>Можно ли получать деньги без самозанятости?</summary><p>Деньгами мы платим самозанятым, ИП и компаниям. Без статуса можно забирать начисления бонусами на баланс вебси — с надбавкой 20%.</p></details>
+      <details><summary>Платите ли вы за друзей моих друзей?</summary><p>Нет. Мы платим только за тех, кого привёл ты сам: никаких многоуровневых схем. Так проще и честнее.</p></details>
+      <details><summary>Где смотреть статистику?</summary><p>В кабинете, в разделе «Партнёрам»: переходы, регистрации, оплаты, начисления и история выплат. Для разных площадок можно сделать отдельные ссылки с метками.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <div class="box">
+      <div>
+        <h2>Твоя ссылка уже ждёт</h2>
+        <p>Зарегистрируйся за минуту, возьми ссылку и отправь её первому другу. Первая оплата&nbsp;— плюс 1&nbsp;000&nbsp;₽&nbsp;сверху.</p>
+        <a class="btn" href="/signup?next=%2Fapp%2Freferral">Стать партнёром →</a>
+      </div>
+      <img src="/brand/referral/websi-ref-cta-link.webp" alt="" width="724" height="560">
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 вебси</span>
+    <nav aria-label="Подвал">
+      <a href="/">Главная</a>
+      <a href="/#pricing">Цены</a>
+      <a href="/#faq">Вопросы</a>
+      <a href="/referral">Партнёрская программа</a>
+      <a href="/terms">Условия</a>
+      <a href="/privacy">Конфиденциальность</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // theme toggle shared with the main page (same localStorage key)
+  document.getElementById("theme").addEventListener("click", function () {
+    var d = document.documentElement, next = d.classList.contains("dark") ? "light" : "dark";
+    d.classList.remove("light", "dark"); d.classList.add(next); d.style.colorScheme = next;
+    try { localStorage.setItem("theme", next); } catch (e) {}
+  });
+
+  // income calculator
+  var LEVELS = [[50, 0.40, "Амбассадор"], [20, 0.35, "Профи"], [5, 0.30, "Партнёр"], [1, 0.25, "Друг"]];
+  var friends = document.getElementById("friends"), out = document.getElementById("friendsOut");
+  var rub = function (n) { return Math.round(n).toLocaleString("ru-RU") + " ₽"; };
+  function calc() {
+    var n = +friends.value, price = +document.querySelector('input[name="t"]:checked').value;
+    var lvl = LEVELS.find(function (l) { return n >= l[0]; });
+    var pct = lvl[1];
+    var perFriendYear = price * pct * (3 * 0.8 + 9);
+    out.textContent = n;
+    document.getElementById("monthly").textContent = rub(n * price * pct);
+    document.getElementById("yearly").textContent = rub(n * perFriendYear + 1000);
+    document.getElementById("perFriend").textContent = rub(perFriendYear);
+    document.getElementById("level").textContent = "Уровень «" + lvl[2] + "» · " + Math.round(pct * 100) + "%";
+  }
+  friends.addEventListener("input", calc);
+  document.querySelectorAll('input[name="t"]').forEach(function (r) { r.addEventListener("change", calc); });
+  calc();
+})();
+</script>
+</body>
+</html>
