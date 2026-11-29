@@ -45,7 +45,7 @@ export function toLead({ parts, sources }) {
       phones: uniq(parts.flatMap(p => p.phones)), emails: uniq(parts.flatMap(p => p.emails || [])),
       urls: uniq(parts.flatMap(p => p.urls)), categories: uniq(parts.flatMap(p => p.categories)),
       reviewCount: g?.reviewCount ?? pick('reviewCount') ?? null, rating: g?.rating ?? pick('rating') ?? null,
-      branchCount: g?.branchCount ?? null, closed: pick('closed') ?? null,
+      branchCount: g?.branchCount ?? null, photo: pick('photo') ?? null, photoCount: Math.max(0, ...parts.map(p => p.photoCount || 0)), closed: pick('closed') ?? null, hours: pick('hours') ?? '',
       // Видели ли мы контакты карточки. Без них отсутствие ссылки ничего не значит.
       linksKnown: parts.some(p => p.hasContacts),
       sources, cards: parts.map(p => p.cardUrl),

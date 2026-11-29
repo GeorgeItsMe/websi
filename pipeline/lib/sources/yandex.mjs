@@ -17,6 +17,9 @@ export function normalize(it) {
     hours: it.workingTimeText || '',
     reviewCount: it.ratingData?.reviewCount ?? null, rating: it.ratingData?.ratingValue ?? null,
     closed: /closed|permanent/i.test(it.status || '') && it.status !== 'open' ? it.status : null,
+    // Фото из карточки: логотип, если бизнес его загрузил, иначе первое фото. %s — размер (S ≈ 200 px).
+    photo: (it.businessImages?.logo?.urlTemplate || it.photos?.urlTemplate || it.photos?.items?.[0]?.urlTemplate || '').replace('%s', 'S') || null,
+    photoCount: it.photos?.count ?? 0,
     hasContacts: true,
     cardUrl: `https://yandex.ru/maps/org/${id}/`,
   };

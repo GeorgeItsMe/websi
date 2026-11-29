@@ -4,6 +4,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath }
 import { launch } from './lib/cdp.mjs';
 import * as yandex from './lib/sources/yandex.mjs'; import * as gis2 from './lib/sources/gis2.mjs';
 import { group, toLead } from './lib/merge.mjs'; import { classify, mapLimit, recheckInBrowser, best } from './lib/check-site.mjs';
+import { scoreAll } from './lib/score.mjs';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -51,8 +52,9 @@ try {
   }
 } finally { await page.close(); }
 
+scoreAll(leads);
 const ORDER = ['dead', 'no_site', 'social_only', 'outdated', 'unknown', 'ok'];
-leads.sort((a, b) => ORDER.indexOf(a.site.status) - ORDER.indexOf(b.site.status) || (b.reviewCount ?? -1) - (a.reviewCount ?? -1));
+leads.sort((a, b) => b.buy.score - a.buy.score || ORDER.indexOf(a.site.status) - ORDER.indexOf(b.site.status));
 const slug = `${niche}-${city}`.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '-');
 const base = path.join(DIR, 'data', `${slug}-${new Date().toISOString().slice(0, 10)}`);
 fs.mkdirSync(path.dirname(base), { recursive: true });
@@ -60,8 +62,8 @@ fs.writeFileSync(base + '.json', JSON.stringify({ niche, city, collectedAt: new 
 // Данные для прототипа кабинета (lk/index.html).
 fs.writeFileSync(path.join(DIR, 'data', 'leads.js'), 'window.RUN=' + JSON.stringify({ niche, city, collectedAt: new Date().toISOString(), leads }) + ';');
 const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
-fs.writeFileSync(base + '.csv', '\ufeff' + [['Статус', 'Уверенность', 'Причины', 'Название', 'Телефон', 'Ссылки', 'Адрес', 'Отзывы', 'Рейтинг', 'Рубрики', 'Карточки'],
-  ...leads.map(l => [l.site.status, l.site.confidence, l.site.reasons.join('; '), l.name, l.phones.join(', '), l.urls.join(' '), l.address, l.reviewCount, l.rating, l.categories.join(', '), l.cards.join(' ')])]
+fs.writeFileSync(base + '.csv', '\ufeff' + [['Приоритет', 'Статус', 'Уверенность', 'Причины', 'Название', 'Телефон', 'Ссылки', 'Адрес', 'Отзывы', 'Рейтинг', 'Рубрики', 'Карточки'],
+  ...leads.map(l => [({ hot: 'высокий', warm: 'средний', cold: 'низкий' })[l.buy.tier] || '', l.site.status, l.site.confidence, l.site.reasons.join('; '), l.name, l.phones.join(', '), l.urls.join(' '), l.address, l.reviewCount, l.rating, l.categories.join(', '), l.cards.join(' ')])]
   .map(r => r.map(q).join(';')).join('\n'));
 const count = {}; for (const l of leads) count[l.site.status] = (count[l.site.status] || 0) + 1;
 console.log(`\n${niche}, ${city}: ${leads.length} компаний`);

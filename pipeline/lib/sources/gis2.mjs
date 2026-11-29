@@ -23,6 +23,8 @@ export function normalize(item) {
     categories: uniq((item.rubrics || []).map(r => r.name)),
     reviewCount: item.reviews?.general_review_count ?? null, rating: item.reviews?.general_rating ?? null,
     branchCount: item.org?.branch_count ?? null,
+    photo: (item.external_content || []).find(e => e.main_photo_url)?.main_photo_url || null,
+    photoCount: (item.external_content || []).reduce((n, e) => n + (e.type === 'photo_album' ? e.count || 0 : 0), 0),
     hasContacts: Array.isArray(item.contact_groups),
     cardUrl: `https://2gis.ru/firm/${id}`,
   };
@@ -58,7 +60,7 @@ export async function readContacts({ page, records, log = () => {} }) {
       const html = await page.eval(`fetch('/firm/${rec.id}',{credentials:'include'}).then(r=>r.ok?r.text():'')`);
       const data = stateFromHtml(html)?.data?.entity?.profile?.[rec.id]?.data;
       const full = data && normalize(data);
-      if (full?.hasContacts) Object.assign(rec, { phones: full.phones, urls: full.urls, emails: full.emails, hasContacts: true });
+      if (full?.hasContacts) Object.assign(rec, { phones: full.phones, urls: full.urls, emails: full.emails, hasContacts: true, photo: rec.photo || full.photo });
     } catch {}
     if (++done % 20 === 0) log(`2гис: карточек прочитано ${done}/${records.length}`);
     await page.sleep(500 + Math.random() * 500);

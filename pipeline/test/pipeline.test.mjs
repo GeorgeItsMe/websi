@@ -2,6 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { analyzeHtml, classify } from '../lib/check-site.mjs';
 import { hostKind, baseDomain } from '../lib/hosts.mjs';
 import { merge } from '../lib/merge.mjs';
+import { scoreLead, ownership } from '../lib/score.mjs';
 import * as yandex from '../lib/sources/yandex.mjs'; import * as gis2 from '../lib/sources/gis2.mjs';
 
 const now = new Date('2026-11-28');
@@ -60,4 +61,21 @@ test('склейка Яндекса и 2ГИС по названию и коор
   assert.equal(out.length, 2);
   assert.deepEqual(out[0].sources, { yandex: '111', gis2: '70000001' });
   assert.equal(out[0].reviewCount, 37); assert.equal(out[0].linksKnown, true); assert.equal(out[1].linksKnown, false);
+});
+
+test('приоритет: один провал обнуляет лид, а не перекрывается отзывами', () => {
+  const lead = (name, more = {}) => ({ name, categories: [], phones: ['+7 (917) 000-00-00'], urls: ['https://wa.me/79170000000'], reviewCount: 188, rating: 5,
+    site: { status: 'dead', confidence: 'high', reasons: ['dns_not_found'] }, ...more });
+  assert.equal(scoreLead(lead('Сантехник Север')).tier, 'hot');
+  for (const n of ['МУП Водоканал', 'Volgokommunenergo', 'Казанская эксплуатационная компания', 'Управляющая компания Уют', 'Городская Сантехническая Компания', 'Энергосетьтранс, электромонтажная фирма'])
+    assert.notEqual(scoreLead(lead(n)).tier, 'hot', n);
+  assert.ok(scoreLead(lead('Атум, Склад')).score < scoreLead(lead('Сантехник Север')).score);   // магазин или склад — ниже мастера
+  assert.equal(ownership(lead('Частный мастер', { categories: ['municipal housing authority'] })), 'state');
+  assert.equal(ownership(lead('Городок, кафе')), 'private');
+  assert.equal(scoreLead(lead('Лемана Про'), 3).tier, 'cold');                                  // сеть
+  assert.equal(scoreLead(lead('Мастер', { phones: [], urls: [] })).tier, 'cold');               // не достучаться
+  assert.equal(scoreLead(lead('Мастер', { reviewCount: 0 })).tier, 'cold');                     // мёртвый сайт и ни одного отзыва
+  assert.notEqual(scoreLead(lead('Мастер', { site: { status: 'dead', confidence: 'low', reasons: ['unreachable:TIMEOUT/TIMEOUT'] } })).tier, 'hot');
+  assert.equal(scoreLead(lead('Кафе', { site: { status: 'ok', confidence: 'high', reasons: [] } })).tier, 'none');
+  assert.deepEqual(scoreLead(lead('Сантехник Север')).parts.map(x => x.key), ['need', 'alive', 'fit', 'reach']);
 });
