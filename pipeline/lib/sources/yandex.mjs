@@ -2,6 +2,7 @@
 // следующие страница догружает при прокрутке списка — мы их перехватываем.
 // В выдаче сразу есть телефоны, сайт, соцсети и число отзывов.
 import { waitCaptcha, cleanUrl, uniq } from './common.mjs';
+import { L } from '../i18n.mjs';
 
 export function normalize(it) {
   const id = String(it?.id || '');
@@ -44,14 +45,14 @@ export async function search({ page, niche, city, limit = 500, log = () => {} })
     const out = new Map(); let seen = 0;
     const add = items => { for (const it of items || []) { const n = normalize(it); if (n && !out.has(n.id)) out.set(n.id, n); } };
     for (const raw of await page.eval(SSR)) { try { add(findItems(JSON.parse(raw))); } catch {} }
-    log(`яндекс: ${out.size}`);
+    log(L('Яндекс Карты: {n}', { n: out.size }));
     for (let idle = 0; idle < 4 && out.size < limit;) {
       if (!await page.eval(SCROLL)) break;
       await page.sleep(1800 + Math.random() * 900);
       await waitCaptcha(page, log);
       if (cap.items.length > seen) {
         for (const r of cap.items.slice(seen)) add(findItems(r.body));
-        seen = cap.items.length; idle = 0; log(`яндекс: ${out.size}`);
+        seen = cap.items.length; idle = 0; log(L('Яндекс Карты: {n}', { n: out.size }));
       } else idle++;
     }
     return [...out.values()].slice(0, limit);

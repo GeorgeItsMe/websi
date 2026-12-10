@@ -1,6 +1,7 @@
 // 2ГИС: выдача поиска из встроенного состояния страницы (12 компаний на страницу).
 // Контактов в выдаче нет — они есть только в карточке фирмы, её читаем отдельно (readContacts).
 import { waitCaptcha, cleanUrl, uniq } from './common.mjs';
+import { L } from '../i18n.mjs';
 
 const STATE = /(?:var\s+|window\.)initialState\s*=\s*JSON\.parse\(\s*'((?:\\.|[^'\\])*)'\s*\)/;
 // Разбор строкового литерала JS без eval.
@@ -38,14 +39,14 @@ export async function search({ page, niche, city, limit = 500, log = () => {} })
     await page.goto(n === 1 ? 'https://2gis.ru/search/' + encodeURIComponent(`${niche} ${city}`) : `${base}/page/${n}`, 2500 + Math.random() * 1000);
     await waitCaptcha(page, log);
     const state = stateFromHtml(await page.html());
-    if (!state) { log('2гис: страница без данных, останавливаюсь'); break; }
+    if (!state) { log(L('2ГИС: страница без данных, останавливаюсь')); break; }
     if (n === 1) {
       base = (await page.url()).split(/[?#]/)[0].replace(/\/page\/\d+$/, '').replace(/\/$/, '');
       pages = Math.min(JSON.stringify(state.data.search || {}).match(/"pages":\s*(\d+)/)?.[1] | 0 || 1, 100);
     }
     const before = out.size;
     for (const d of profiles(state)) { const r = normalize(d); if (r && !out.has(r.id)) out.set(r.id, r); }
-    log(`2гис: ${out.size} (страница ${n} из ${pages})`);
+    log(L('2ГИС: {n} (страница {page} из {pages})', { n: out.size, page: n, pages }));
     if (out.size === before) break;
   }
   return [...out.values()].slice(0, limit);
@@ -62,7 +63,7 @@ export async function readContacts({ page, records, log = () => {} }) {
       const full = data && normalize(data);
       if (full?.hasContacts) Object.assign(rec, { phones: full.phones, urls: full.urls, emails: full.emails, hasContacts: true, photo: rec.photo || full.photo });
     } catch {}
-    if (++done % 20 === 0) log(`2гис: карточек прочитано ${done}/${records.length}`);
+    if (++done % 20 === 0) log(L('2ГИС: карточек прочитано {done} из {total}', { done, total: records.length }));
     await page.sleep(500 + Math.random() * 500);
   }
   return records;

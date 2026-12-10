@@ -1,0 +1,56 @@
+name: Bug report
+description: Something does not work the way it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do not paste API keys, and replace real business names and phone numbers with invented ones.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start the app with `npm start`
+        2. Search for "dentist" in "Austin" on Google Maps
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options:
+        - Collecting from maps
+        - Website checks or priority
+        - Building a site
+        - Chat edits (Claude)
+        - Photos
+        - Publishing or ZIP
+        - Message to the owner
+        - Interface or translation
+        - Command line
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Operating system, Node.js version (`node -v`) and Chrome version.
+      placeholder: macOS 15, Node 22.11, Chrome 131
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or error text
+      description: The last lines of the progress log, the message shown in the app, or the terminal output.
+      render: text

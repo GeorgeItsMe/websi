@@ -42,7 +42,7 @@ export function toLead({ parts, sources }) {
     const g = parts.find(p => p.source === 'gis2');
     return {
       name: pick('name'), address: pick('address'), city: pick('city'), lat: pick('lat'), lon: pick('lon'),
-      phones: uniq(parts.flatMap(p => p.phones)), emails: uniq(parts.flatMap(p => p.emails || [])),
+      phones: uniq(parts.flatMap(p => p.phones)), phoneLocal: Object.assign({}, ...parts.map(p => p.phoneLocal || {})), emails: uniq(parts.flatMap(p => p.emails || [])),
       urls: uniq(parts.flatMap(p => p.urls)), categories: uniq(parts.flatMap(p => p.categories)),
       reviewCount: g?.reviewCount ?? pick('reviewCount') ?? null, rating: g?.rating ?? pick('rating') ?? null,
       branchCount: g?.branchCount ?? null, photo: pick('photo') ?? null, photoCount: Math.max(0, ...parts.map(p => p.photoCount || 0)), closed: pick('closed') ?? null, hours: pick('hours') ?? '',

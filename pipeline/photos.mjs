@@ -1,26 +1,46 @@
 #!/usr/bin/env node
-// Фото для ниши: node pipeline/photos.mjs georgian [--variants 3] [--dry]
-// Генерирует по заданиям из ниши (photoPrompts) и складывает в pipeline/sites/photos/<ниша>/<слот>-<n>.<ext>.
-// Уже готовые варианты не трогает. Провайдер подключается в lib/imagegen.mjs.
+// Фото из командной строки.
+//   node pipeline/photos.mjs "Радуга" [--dry] [--slot hero]        фото для сайта компании (как вкладка «Фото» в редакторе)
+//   node pipeline/photos.mjs --stock plumbing [--template master] [--dry]
+//                                                                 готовые фото ниши в pipeline/sites/stock/<ниша>/<шаблон>/
+// --dry только печатает задания: что снять и в каком соотношении сторон.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
-import { generate, provider } from './lib/imagegen.mjs';
+import { listSites, photoJobs, generatePhotos, templates } from './sites/build.mjs';
+import { filePacks, slugId } from './sites/niche.mjs';
+import { generate } from './lib/imagegen.mjs';
+import { UserError } from './lib/claude.mjs';
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
-const dry = args.includes('--dry'); const vi = args.indexOf('--variants'); const variants = vi >= 0 ? +args[vi + 1] : 1;
-const key = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--variants');
-if (!key) { console.error('Использование: node pipeline/photos.mjs <ниша> [--variants N] [--dry]'); process.exit(1); }
-const niche = (await import(`./sites/niches/${key}.mjs`)).default;
-if (!niche.photoPrompts) { console.error(`В нише «${key}» нет заданий photoPrompts`); process.exit(2); }
-const out = path.join(DIR, 'sites/photos', key); fs.mkdirSync(out, { recursive: true });
-const have = fs.readdirSync(out);
-const jobs = [];
-for (const [slot, [ratio, text]] of Object.entries(niche.photoPrompts))
-  for (let n = 1; n <= variants; n++) if (!have.some(f => f.startsWith(`${slot}-${n}.`))) jobs.push({ slot, n, ratio, prompt: `${text} ${niche.photoStyle || ''}`.trim() });
-console.log(`${key}: нужно сгенерировать ${jobs.length} фото, уже есть ${have.length}`);
-if (dry || !jobs.length) { for (const j of jobs) console.log(`\n${j.slot}-${j.n} [${j.ratio}]\n${j.prompt}`); process.exit(0); }
-if (!provider()) { console.error('Провайдер генерации не подключён (см. pipeline/lib/imagegen.mjs). Задания можно посмотреть с --dry.'); process.exit(3); }
-for (const j of jobs) {
-  const { bytes, ext } = await generate(j);
-  fs.writeFileSync(path.join(out, `${j.slot}-${j.n}.${ext}`), bytes);
-  console.log(`· ${j.slot}-${j.n}.${ext}`);
-}
+const value = n => { const i = args.indexOf('--' + n); return i < 0 ? '' : args.splice(i, 2)[1] || ''; };
+const dry = args.includes('--dry'); if (dry) args.splice(args.indexOf('--dry'), 1);
+const slot = value('slot'), stock = value('stock'), template = value('template');
+const print = jobs => { for (const j of jobs) console.log(`\n${j.file || j.slot}  [${j.ratio}]\n${j.prompt}`); };
+
+try {
+  if (stock) {
+    const pack = (await filePacks()).find(p => p.key === stock);
+    if (!pack) throw new UserError(`No niche "${stock}". Available: ${(await filePacks()).map(p => p.key).join(', ')}`);
+    if (!pack.photoPrompts) throw new UserError(`The niche "${stock}" has no photo briefs (photoPrompts)`);
+    const all = await templates(); const keys = template ? [template] : Object.keys(all).filter(k => all[k].meta.kind === (pack.kind || 'service'));
+    for (const key of keys) {
+      const t = all[key]; if (!t) throw new UserError(`No template "${key}"`);
+      const dir = path.join(DIR, 'sites', 'stock', stock, key); const p = pack.photoPrompts;
+      const jobs = Object.entries(t.meta.slots).map(([name, s]) => ({ slot: name, ratio: s.ratio, subject: p[name] || p[s.from] || '', hint: s.hint }));
+      if (t.meta.servicePhotos) for (const [title] of pack.services) { const id = slugId(title); jobs.push({ slot: 'svc-' + id, ratio: t.meta.servicePhotos.ratio, subject: p.services?.[id] || '', hint: t.meta.servicePhotos.hint }); }
+      const todo = jobs.filter(j => j.subject).map(j => ({ ...j, file: `pipeline/sites/stock/${stock}/${key}/${j.slot}.jpg`, prompt: [j.subject, j.hint, pack.photoStyle].filter(Boolean).join(' ') }));
+      console.log(`\n${stock} · template ${key}: ${todo.length} photos`);
+      if (dry) { print(todo); continue; }
+      fs.mkdirSync(dir, { recursive: true });
+      for (const [i, j] of todo.entries()) { console.log(`· ${i + 1}/${todo.length} ${j.slot}`); const { bytes, ext } = await generate(j); fs.writeFileSync(path.join(dir, `${j.slot}.${ext}`), bytes); }
+    }
+  } else {
+    const query = (args.find(a => !a.startsWith('--')) || '').toLowerCase();
+    if (!query) { console.error('Usage:\n  node pipeline/photos.mjs "<business name>" [--dry] [--slot hero]\n  node pipeline/photos.mjs --stock <niche> [--template master] [--dry]'); process.exit(1); }
+    const site = listSites().find(s => s.name.toLowerCase().includes(query));
+    if (!site) throw new UserError(`There is no site for "${query}" yet. Build it first: node pipeline/site.mjs "${query}"`);
+    const jobs = await photoJobs(site.slug, slot ? [slot] : null);
+    console.log(`${site.name}: ${jobs.length} photos`);
+    if (dry) print(jobs);
+    else { await generatePhotos(site.slug, { slots: slot ? [slot] : null, onStep: s => console.log(`· ${s.at}/${s.of} ${s.slot}`) }); console.log('Done'); }
+  }
+} catch (e) { console.error(e instanceof UserError ? e.message : e); process.exit(3); }

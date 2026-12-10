@@ -4,3 +4,4 @@ node_modules/
 .env*
 pipeline/data/
 pipeline/.chrome-profile/
+!.env.example

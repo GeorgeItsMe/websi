@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>websi</title>
+<link rel="icon" href="assets/favicon.svg">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<script src="common.js"></script>
+<div class="ed" id="ed">
+  <header class="etop">
+    <a class="ib" href="./" id="back" data-t-aria="К лидам" data-t-title="К лидам"><svg class="ic"><use href="#i-back"/></svg></a>
+    <div class="crumb"><a href="site.html" data-t>Сайты</a><span class="sep" id="sep" hidden>/</span><b id="name"></b></div>
+    <span class="chip" id="mode" hidden></span>
+    <span class="sp"></span>
+    <div class="seg" id="view" hidden role="group" data-t-aria="Размер предпросмотра"><button class="on" data-view="desk" data-t-title="Как на компьютере"><svg class="ic"><use href="#i-desktop"/></svg></button><button data-view="phone" data-t-title="Как на телефоне"><svg class="ic"><use href="#i-mobile"/></svg></button></div>
+    <button class="btn line sm" id="undo" hidden><svg class="ic"><use href="#i-undo"/></svg><span data-t>Отменить</span></button>
+    <a class="btn line sm" id="openSite" target="_blank" hidden><svg class="ic"><use href="#i-ext"/></svg><span data-t>Открыть</span></a>
+    <button class="btn pri sm" id="publish" hidden><svg class="ic"><use href="#i-globe"/></svg><span data-t>Опубликовать</span></button>
+    <span id="langBox"></span>
+    <button class="ib" id="settings" data-t-aria="Настройки и ключи" data-t-title="Настройки и ключи"><svg class="ic"><use href="#i-gear"/></svg></button>
+    <button class="ib" id="theme" data-t-aria="Сменить тему" data-t-title="Светлая или тёмная тема"></button>
+  </header>
+  <div class="ework" id="work" hidden>
+    <div class="stagebox" id="stage"><iframe id="frame" data-t-title="Предпросмотр сайта"></iframe><div class="veil"><i class="spin"></i></div></div>
+    <aside class="panel">
+      <nav class="ptabs" id="ptabs">
+        <button class="on" data-tab="chat"><svg class="ic"><use href="#i-msg"/></svg><span data-t>Правки</span></button>
+        <button data-tab="photo"><svg class="ic"><use href="#i-image"/></svg><span data-t>Фото</span></button>
+        <button data-tab="look"><svg class="ic"><use href="#i-layout"/></svg><span data-t>Шаблон</span></button>
+        <button data-tab="out"><svg class="ic"><use href="#i-send"/></svg><span data-t>Выдача</span></button>
+      </nav>
+      <div class="pbody chat" id="pane"></div>
+    </aside>
+  </div>
+  <div class="stagebox" id="listbox" hidden></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="editor.js"></script>
+</body>
+</html>

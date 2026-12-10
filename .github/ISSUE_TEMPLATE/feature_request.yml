@@ -1,0 +1,23 @@
+name: Idea or request
+description: A template, a niche, a map source, a language, or anything else you miss
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: The task you have, not the solution. For example "I work with dentists in Brazil and the site copy comes out generic".
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help
+    validations:
+      required: true
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Would you like to work on it?
+      options:
+        - label: I can open a pull request
