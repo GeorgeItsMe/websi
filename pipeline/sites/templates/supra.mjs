@@ -2,8 +2,7 @@
 // Сделан из образца «Тбилисо»: фото на весь первый экран, тёмные секции, карточки с фотографиями.
 // В отличие от образца здесь нет цен, истории владельцев и текстов отзывов — в карточке компании их нет.
 // Вход — контент из content.mjs, выход — готовый index.html. Картинки и шрифты лежат рядом в assets/.
-import path from 'node:path';
-const h = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { h, safeCss, mapUrl, ldJson, footerBy, ribbon, favicon, formJs, strings, placeOf, N_ } from './_shared.mjs';
 const ICON = {
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   wa: '<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L4 20.5l1.2-4.2A8.5 8.5 0 1 1 21 12z"/>',
@@ -14,35 +13,42 @@ const ICON = {
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
-// Фото услуг кладём как s1, s2…; остальные — под именами из ниши.
-const svcPhotos = c => Object.fromEntries(c.services.map((s, i) => [`s${i + 1}`, s[2]]).filter(([, v]) => v));
-export const assets = c => ({ ...c.photos, ...svcPhotos(c), fonts: ['montserrat.woff2'] });
+export const meta = {
+  key: 'supra', name: N_('Застолье'), kind: 'venue',
+  about: N_('Тёмный сайт с фото на весь первый экран и карточками с фотографиями: рестораны, кафе, салоны, студии.'),
+  fonts: ['montserrat.woff2'],
+  // Места под фото: соотношение сторон и как кадрировать. По ним составляются задания на генерацию.
+  slots: {
+    hero: { ratio: '16:9', label: N_('Первый экран'), hint: 'Wide shot. The subject sits in the right two thirds; the left third is dark, calm and out of focus, leaving room for a headline.' },
+    heroMobile: { ratio: '9:16', label: N_('Первый экран на телефоне'), from: 'hero', hint: 'Vertical shot seen slightly from above. The subject fills the upper two thirds; the bottom third fades into darkness, leaving room for a headline.' },
+    about: { ratio: '3:4', label: N_('О нас, большое'), hint: 'Vertical photo, subject centred.' },
+    about2: { ratio: '1:1', label: N_('О нас, малое'), hint: 'Square close-up.' },
+    band: { ratio: '21:9', label: N_('Широкая полоса'), hint: 'Very wide, dark and moody; the left half is calmer, leaving room for text.' },
+  },
+  servicePhotos: { ratio: '4:3', hint: 'Horizontal close-up, the subject fills the frame.' },
+};
 
-export function render(c) {
-  const all = { ...c.photos, ...svcPhotos(c) };
-  const img = n => all[n] ? `assets/${n}${path.extname(all[n])}` : '';
-  const ui = { cta: 'Оставить заявку', nav: ['Услуги', 'О нас', 'Контакты'], servicesLabel: 'Услуги', servicesTitle: ['Что мы', 'делаем'], servicesNote: '', servicesCta: 'Задать вопрос',
-    bandLabel: '', bandTitle: '', bandCta: 'Позвонить', visitLabel: 'Контакты', visitTitle: 'Позвоните или напишите', visitText: 'Ответим на вопросы и договоримся о времени.', ...c.ui };
+export function render(c, { css = '' } = {}) {
+  const img = c.img || {};
+  const T = strings(c);
+  const ui = { cta: T('request'), nav: [T('navServices'), T('navAbout'), T('navContacts')], servicesLabel: T('servicesLabel'), servicesTitle: [T('servicesTitleA'), T('servicesTitleB')], servicesNote: '', servicesCta: T('servicesCta'),
+    bandLabel: '', bandTitle: '', bandCta: T('call'), visitLabel: T('contactsLabel'), visitTitle: T('visitTitle'), visitText: T('visitText'), ...c.ui };
   const msgUrl = c.wa ? c.wa.url : c.tg, msgName = c.wa ? 'WhatsApp' : 'Telegram';
   const call = c.phone ? c.phone.href : '#visit';
-  const map = c.lat && c.lon ? `https://yandex.ru/map-widget/v1/?ll=${c.lon}%2C${c.lat}&z=16&pt=${c.lon}%2C${c.lat}%2Cpm2rdm` : '';
-  const place = [c.city, c.address].filter(Boolean).join(', ');
+  const map = mapUrl(c);
+  const place = placeOf(c);
   const logo = `${c.logo || ''}${h(c.brand)}`;
   // Полоса под первым экраном: только то, что известно из карточки.
   const facts = [
-    c.address && ['pin', place, 'Адрес'],
-    c.hours && ['clock', c.hours, 'Часы работы'],
-    c.phone && ['phone', c.phone.text, 'Звоните — ответим'],
-    c.rating && ['star', `${c.rating.value} из 5`, `${c.rating.countText} в ${c.rating.where}`],
+    c.address && ['pin', place, T('address')],
+    c.hours && ['clock', c.hours, T('hours')],
+    c.phone && ['phone', c.phone.text, T('callUsDash')],
+    c.rating && ['star', T('outOf5', { value: c.rating.value }), c.rating.countText],
   ].filter(Boolean).slice(0, 3);
-  const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: c.brand, description: c.seo.description, telephone: c.phone?.text,
-    address: c.address ? { '@type': 'PostalAddress', streetAddress: c.address, addressLocality: c.city, addressCountry: 'RU' } : undefined,
-    geo: c.lat && c.lon ? { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lon } : undefined,
-    aggregateRating: c.rating ? { '@type': 'AggregateRating', ratingValue: c.rating.value, reviewCount: c.rating.count } : undefined };
   const K = c.colors;
 
   return `<!doctype html>
-<html lang="ru">
+<html lang="${h(c.lang || 'ru')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -50,11 +56,12 @@ export function render(c) {
 <meta name="description" content="${h(c.seo.description)}">
 <meta property="og:title" content="${h(c.seo.title)}">
 <meta property="og:description" content="${h(c.seo.description)}">
-<meta property="og:image" content="${img('hero')}">
+${img.hero ? `<meta property="og:image" content="${h(img.hero)}">` : ''}
 <meta name="theme-color" content="${K.dark || K.ink}">
 ${c.preview ? '<meta name="robots" content="noindex">' : ''}
+${favicon(c)}
 <link rel="preload" href="assets/montserrat.woff2" as="font" type="font/woff2" crossorigin>
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+<script type="application/ld+json">${ldJson(c)}</script>
 <style>
 @font-face{font-family:Montserrat;src:url(assets/montserrat.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--ink:${K.ink};--accent:${K.accent};--cream:${K.paper};--paper:${K.tint};
@@ -175,6 +182,12 @@ footer .logo svg{width:52px;height:20px}
 footer a.by{border-bottom:1px solid rgba(255,255,255,.2)}
 footer .credit{width:100%;font-size:11px;opacity:.6;line-height:1.5;margin-top:6px}
 
+.hero.plain{background:linear-gradient(120deg,var(--dark) 20%,color-mix(in oklab,var(--accent) 38%,var(--dark)));min-height:min(86vh,760px)}
+.hero.plain:after{display:none}
+.supra.plain{background:linear-gradient(120deg,var(--dark2),color-mix(in oklab,var(--accent) 30%,var(--dark)))}
+.supra.plain:after{display:none}
+.about.solo .wrap{grid-template-columns:1fr}.about.solo .wrap > div{max-width:44em}
+.dish p:empty{display:none}
 .dock{display:none}
 @media (max-width:900px){
   .top nav{display:none}.top .tel{margin-left:auto}
@@ -211,18 +224,19 @@ footer .credit{width:100%;font-size:11px;opacity:.6;line-height:1.5;margin-top:6
   .dock .btn{height:52px;padding:0 12px;font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+${safeCss(css)}
 </style>
 </head>
 <body>
-${c.preview ? `<div class="ribbon">Это предварительная версия сайта для <b>«${h(c.brand)}»</b>. Тексты и фото можно поменять.</div>` : ''}
-<section class="hero" id="top">
-  <picture>
-    ${img('heroMobile') ? `<source media="(max-width:760px)" srcset="${img('heroMobile')}">` : ''}
-    <img src="${img('hero')}" alt="" fetchpriority="high">
-  </picture>
+${ribbon(c, T)}
+<section class="hero${img.hero ? '' : ' plain'}" id="top">
+  ${img.hero ? `<picture>
+    ${img.heroMobile ? `<source media="(max-width:760px)" srcset="${h(img.heroMobile)}">` : ''}
+    <img src="${h(img.hero)}" alt="" fetchpriority="high">
+  </picture>` : ''}
   <div class="wrap top">
     <a class="logo" href="#top">${logo}</a>
-    <nav><a href="#menu">${h(ui.nav[0])}</a><a href="#about">${h(ui.nav[1])}</a><a href="#visit">${h(ui.nav[2])}</a></nav>
+    <nav>${c.services.length ? `<a href="#menu">${h(ui.nav[0])}</a>` : ''}<a href="#about">${h(ui.nav[1])}</a><a href="#visit">${h(ui.nav[2])}</a></nav>
     ${c.phone ? `<a class="tel" href="${c.phone.href}">${h(c.phone.text)}</a>` : ''}
   </div>
   <div class="wrap main">
@@ -232,9 +246,9 @@ ${c.preview ? `<div class="ribbon">Это предварительная вер�
       <p>${h(c.hero.sub)}</p>
       <div class="cta">
         <a class="btn btn-light" href="${call}">${h(ui.cta)}</a>
-        ${msgUrl ? `<a class="btn btn-line" href="${h(msgUrl)}" target="_blank" rel="noopener">${ic(c.wa ? 'wa' : 'tg')}Написать в ${msgName}</a>` : ''}
+        ${msgUrl ? `<a class="btn btn-line" href="${h(msgUrl)}" target="_blank" rel="noopener">${ic(c.wa ? 'wa' : 'tg')}${h(T('writeIn', { app: msgName }))}</a>` : ''}
       </div>
-      ${c.hours ? `<div class="hours">${ic('clock')}${h(c.hours)}</div>` : c.rating ? `<div class="hours">${ic('star')}${c.rating.value} · ${h(c.rating.countText)} в ${c.rating.where}</div>` : ''}
+      ${c.hours ? `<div class="hours">${ic('clock')}${h(c.hours)}</div>` : c.rating ? `<div class="hours">${ic('star')}${c.rating.value} · ${h(c.rating.countText)}</div>` : ''}
     </div>
   </div>
 </section>
@@ -243,31 +257,31 @@ ${facts.length ? `<section class="strip"><div class="wrap">
   ${facts.map(([i, t, s]) => `<div class="item">${ic(i)}<span><b>${h(t)}</b><small>${h(s)}</small></span></div>`).join('\n  ')}
 </div></section>` : ''}
 
-<section class="menu" id="menu"><div class="wrap">
+${c.services.length ? `<section class="menu" id="menu"><div class="wrap">
   <div class="head">
     <div><span class="eyebrow">${h(ui.servicesLabel)}</span><h2>${h(ui.servicesTitle[0])}<br>${h(ui.servicesTitle[1])}</h2></div>
     ${ui.servicesNote ? `<p>${h(ui.servicesNote)}</p>` : ''}
   </div>
   <div class="dishes">
-    ${c.services.map(([t, d, p, tag], i) => p
-      ? `<article class="dish"><figure><img src="${img('s' + (i + 1))}" alt="${h(t)}" loading="lazy">${tag ? `<span class="tag">${h(tag)}</span>` : ''}</figure><div class="body"><h3>${h(t)}</h3><p>${h(d)}</p></div></article>`
-      : `<article class="dish plain"><div class="body"><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${h(t)}</h3><p>${h(d)}</p></div></article>`).join('\n    ')}
+    ${c.services.map((v, i) => v.photo
+      ? `<article class="dish"><figure><img src="${h(v.photo)}" alt="${h(v.title)}" loading="lazy">${v.tag ? `<span class="tag">${h(v.tag)}</span>` : ''}</figure><div class="body"><h3>${h(v.title)}</h3><p>${h(v.text)}</p></div></article>`
+      : `<article class="dish plain"><div class="body"><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${h(v.title)}</h3><p>${h(v.text)}</p></div></article>`).join('\n    ')}
   </div>
   <div class="more"><a class="btn btn-dark" href="${msgUrl ? h(msgUrl) : call}"${msgUrl ? ' target="_blank" rel="noopener"' : ''}>${h(ui.servicesCta)}</a></div>
-</div></section>
+</div></section>` : ''}
 
-<section class="about on-dark" id="about"><div class="wrap">
-  <div class="pics${img('about2') ? '' : ' one'}"><img src="${img('about')}" alt="" loading="lazy">${img('about2') ? `<img src="${img('about2')}" alt="" loading="lazy">` : ''}</div>
+<section class="about on-dark${img.about ? '' : ' solo'}" id="about"><div class="wrap">
+  ${img.about ? `<div class="pics${img.about2 ? '' : ' one'}"><img src="${h(img.about)}" alt="" loading="lazy">${img.about2 ? `<img src="${h(img.about2)}" alt="" loading="lazy">` : ''}</div>` : ''}
   <div>
-    <span class="eyebrow">О нас</span>
-    <h2>${h(c.brand)}${c.cityIn ? ` в&nbsp;${h(c.cityIn)}` : ''}</h2>
+    <span class="eyebrow">${h(T('aboutLabel'))}</span>
+    <h2>${h(c.brand)}${c.inCity ? ` ${h(c.inCity)}` : ''}</h2>
     ${c.about.map(p => `<p>${h(p)}</p>`).join('\n    ')}
-    ${c.rating ? `<div class="stats"><div><b>${c.rating.value}</b><span>оценка в ${c.rating.where}</span></div><div><b>${c.rating.count}</b><span>${h(c.rating.countText.replace(/^\d+\s*/, ''))} гостей</span></div>${c.rating.url ? `<a href="${h(c.rating.url)}" target="_blank" rel="noopener">Читать отзывы</a>` : ''}</div>` : ''}
+    ${c.rating ? `<div class="stats"><div><b>${c.rating.value}</b><span>${h(c.rating.ratingLabel || '')}</span></div><div><b>${c.rating.count}</b><span>${h(c.rating.label || '')}</span></div>${c.rating.url ? `<a href="${h(c.rating.url)}" target="_blank" rel="noopener">${h(T('readReviews'))}</a>` : ''}</div>` : ''}
   </div>
 </div></section>
 
-${c.band ? `<section class="supra">
-  <img src="${img('band')}" alt="" loading="lazy">
+${c.band ? `<section class="supra${img.band ? '' : ' plain'}">
+  ${img.band ? `<img src="${h(img.band)}" alt="" loading="lazy">` : ''}
   <div class="wrap"><div class="in">
     ${ui.bandLabel ? `<span class="eyebrow" style="color:var(--gold)">${h(ui.bandLabel)}</span>` : ''}
     ${ui.bandTitle ? `<h2>${h(ui.bandTitle)}</h2>` : ''}
@@ -282,45 +296,40 @@ ${c.band ? `<section class="supra">
     <h2>${h(ui.visitTitle)}</h2>
     <p class="lead">${h(ui.visitText)}</p>
     <div class="info">
-      ${c.address ? `<div><small>Адрес</small><b>${h(place)}</b></div>` : ''}
-      ${c.phones.length ? `<div><small>Телефон</small>${c.phones.slice(0, 2).map(p => `<b><a href="${p.href}">${h(p.text)}</a></b>`).join('')}</div>` : ''}
-      ${c.hours ? `<div><small>Часы работы</small><b>${h(c.hours)}</b></div>` : ''}
-      ${c.wa || c.tg || c.vk ? `<div><small>Мессенджеры и соцсети</small><b>${[c.wa && `<a href="${h(c.wa.url)}" target="_blank" rel="noopener">WhatsApp</a>`, c.tg && `<a href="${h(c.tg)}" target="_blank" rel="noopener">Telegram</a>`, c.vk && `<a href="${h(c.vk)}" target="_blank" rel="noopener">ВКонтакте</a>`].filter(Boolean).join(' · ')}</b></div>` : ''}
+      ${c.address ? `<div><small>${h(T('address'))}</small><b>${h(place)}</b></div>` : ''}
+      ${c.phones.length ? `<div><small>${h(T('phone'))}</small>${c.phones.slice(0, 2).map(p => `<b><a href="${p.href}">${h(p.text)}</a></b>`).join('')}</div>` : ''}
+      ${c.hours ? `<div><small>${h(T('hours'))}</small><b>${h(c.hours)}</b></div>` : ''}
+      ${c.wa || c.tg || c.vk ? `<div><small>${h(T('messengers'))}</small><b>${[c.wa && `<a href="${h(c.wa.url)}" target="_blank" rel="noopener">WhatsApp</a>`, c.tg && `<a href="${h(c.tg)}" target="_blank" rel="noopener">Telegram</a>`, c.vk && `<a href="${h(c.vk)}" target="_blank" rel="noopener">${h(T('vk'))}</a>`].filter(Boolean).join(' · ')}</b></div>` : ''}
     </div>
     <div class="acts">
-      ${c.phone ? `<a class="btn btn-light" href="${c.phone.href}">${ic('phone')}Позвонить</a>` : ''}
+      ${c.phone ? `<a class="btn btn-light" href="${c.phone.href}">${ic('phone')}${h(T('call'))}</a>` : ''}
       ${msgUrl ? `<a class="btn btn-line" href="${h(msgUrl)}" target="_blank" rel="noopener">${ic(c.wa ? 'wa' : 'tg')}${msgName}</a>` : ''}
     </div>
-    ${map ? `<div class="map"><iframe src="${map}" loading="lazy" title="Карта" allowfullscreen></iframe></div>` : ''}
+    ${map ? `<div class="map"><iframe src="${map}" loading="lazy" title="${h(T('map'))}" allowfullscreen></iframe></div>` : ''}
   </div>
   <form class="card" id="form" data-wa="${c.wa ? c.wa.num : ''}" data-tel="${c.phone ? c.phone.href : ''}">
     <h3>${h(c.form.title)}</h3>
-    <label>Как к вам обращаться<input name="name" autocomplete="name" placeholder="Имя"></label>
-    <label>Пожелания<textarea name="task" rows="4" placeholder="${h(c.form.hint)}" required></textarea></label>
-    <button class="btn btn-acc">${c.wa ? `${ic('wa')}Отправить в WhatsApp` : `${ic('phone')}Позвонить`}</button>
-    <div class="note">${c.wa ? 'Откроется WhatsApp с готовым сообщением — останется нажать «Отправить».' : 'Заявки принимаем по телефону.'}</div>
+    <label>${h(T('formName'))}<input name="name" autocomplete="name" placeholder="${h(T('formNamePh'))}"></label>
+    <label>${h(T('formWish'))}<textarea name="task" rows="4" placeholder="${h(c.form.hint)}" required></textarea></label>
+    <button class="btn btn-acc">${c.wa ? `${ic('wa')}${h(T('sendIn', { app: 'WhatsApp' }))}` : `${ic('phone')}${h(T('call'))}`}</button>
+    <div class="note">${c.wa ? h(T('formNoteApp', { app: 'WhatsApp' })) : h(T('formNotePhone'))}</div>
   </form>
 </div></section>
 
 <footer><div class="wrap">
   <a class="logo" href="#top">${logo}</a>
   <span>${h([c.descriptor, c.city, c.phone?.text].filter(Boolean).join(' · '))}</span>
-  <span>© ${new Date().getFullYear()} «${h(c.brand)}» · <a class="by" href="https://вебси.рф" target="_blank" rel="noopener">Сайт сделан в вебси</a></span>
+  <span>© ${new Date().getFullYear()} ${h(c.brand)}${c.footer?.name ? ' · ' + footerBy(c, T) : ''}</span>
   ${c.credits ? `<div class="credit">${h(c.credits)}</div>` : ''}
 </div></footer>
 
 <div class="dock">
-  ${c.phone ? `<a class="btn btn-light" href="${c.phone.href}">${ic('phone')}Позвонить</a>` : ''}
+  ${c.phone ? `<a class="btn btn-light" href="${c.phone.href}">${ic('phone')}${h(T('call'))}</a>` : ''}
   ${msgUrl ? `<a class="btn btn-acc" href="${h(msgUrl)}" target="_blank" rel="noopener">${ic(c.wa ? 'wa' : 'tg')}${msgName}</a>` : ''}
 </div>
 
 <script>
-document.getElementById('form').addEventListener('submit', e => {
-  e.preventDefault();
-  const f = e.target, name = f.name.value.trim(), task = f.task.value.trim();
-  if (f.dataset.wa) open('https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent('Здравствуйте!' + (name ? ' Меня зовут ' + name + '.' : '') + '\\n' + task), '_blank', 'noopener');
-  else if (f.dataset.tel) location.href = f.dataset.tel;
-});
+${formJs(T)}
 </script>
 </body>
 </html>

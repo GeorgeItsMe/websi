@@ -4,6 +4,7 @@ import { hostKind, baseDomain } from '../lib/hosts.mjs';
 import { merge } from '../lib/merge.mjs';
 import { scoreLead, ownership } from '../lib/score.mjs';
 import * as yandex from '../lib/sources/yandex.mjs'; import * as gis2 from '../lib/sources/gis2.mjs';
+process.env.WEBSI_LANG = 'ru';   // тесты сверяют русские строки
 
 const now = new Date('2026-11-28');
 const live = `<html><head><title>Сантехник Север</title><meta name="viewport" content="width=device-width"></head><body>${'Услуги сантехника в Казани. '.repeat(80)}© 2026</body></html>`;

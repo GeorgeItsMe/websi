@@ -1,0 +1,40 @@
+{
+  "name": "websi",
+  "version": "0.1.0",
+  "description": "Find local businesses with no website, build each one a site from a template, and offer it to the owner. Open source, runs on your computer.",
+  "keywords": [
+    "lead-generation",
+    "local-business",
+    "website-builder",
+    "google-maps",
+    "static-site",
+    "freelance",
+    "claude",
+    "self-hosted"
+  ],
+  "homepage": "https://github.com/GeorgeItsMe/websi#readme",
+  "bugs": {
+    "url": "https://github.com/GeorgeItsMe/websi/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GeorgeItsMe/websi.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.2"
+  },
+  "scripts": {
+    "start": "node app.mjs",
+    "collect": "node pipeline/run.mjs",
+    "site": "node pipeline/site.mjs",
+    "photos": "node pipeline/photos.mjs",
+    "landing": "node serve.mjs",
+    "test": "node --test --test-timeout=60000 pipeline/test/*.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0"
+  }
+}

@@ -61,7 +61,10 @@ export async function launch({ profile, port = 9333 } = {}) {
           const resp = pending.get(m.params.requestId); pending.delete(m.params.requestId);
           try {
             const b = await send('Network.getResponseBody', { requestId: m.params.requestId });
-            items.push({ url: resp.url, status: resp.status, body: JSON.parse(b.base64Encoded ? Buffer.from(b.body, 'base64').toString('utf8') : b.body) });
+            const text = b.base64Encoded ? Buffer.from(b.body, 'base64').toString('utf8') : b.body;
+            // Не всё, что отдают карты, — чистый JSON (у Google перед ним защитная строка): тогда отдаём текст как есть.
+            let body = null; try { body = JSON.parse(text); } catch {}
+            items.push(body === null ? { url: resp.url, status: resp.status, body, text } : { url: resp.url, status: resp.status, body });
           } catch {}
         }
       };

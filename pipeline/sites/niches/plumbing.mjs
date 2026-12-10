@@ -1,10 +1,14 @@
 // Ниша «сантехника»: тексты, услуги и фото. Здесь нет фактов о конкретной компании —
 // только то, что верно для любого сантехника. Цены, сроки, гарантии и годы работы не выдумываем.
+// Фото берутся из sites/stock/plumbing/ по именам мест (hero, about, band). Пока их там нет, подставляются
+// снимки из копии лендинга (photos ниже) — их лицензия неизвестна, в открытый репозиторий они не идут.
+import { PALETTES } from '../niche.mjs';
+const P = 'site/example-assets/niche-plumbing/';
 export default {
-  key: 'plumbing',
+  key: 'plumbing', kind: 'service',
   match: /сантех|водоснабж|канализац|отоплен|plumb|heating|water supply/i,
-  colors: { ink: '#16233b', accent: '#b9562f', paper: '#f6f2ea', tint: '#ece5d8' },
-  photos: { hero: 'example-assets/niche-plumbing/hero.webp', about: 'example-assets/niche-plumbing/about.webp', band: 'example-assets/niche-plumbing/band.webp' },
+  colors: PALETTES.warm,
+  photos: { hero: P + 'hero.webp', about: P + 'about.webp', band: P + 'band.webp' },
   what: 'сантехнические работы',
   hero: { title: ['Сантехника, которая', 'просто работает'], sub: 'Устраняем протечки и засоры, меняем трубы и смесители, подключаем технику. Позвоните или напишите — подскажем, что перекрыть, и согласуем время.' },
   band: 'Аккуратная работа видна сразу. И через год тоже.',
@@ -29,4 +33,14 @@ export default {
   ],
   formTitle: 'Расскажите, что случилось',
   formHint: 'Например: течёт под раковиной, нужно заменить смеситель',
+  ui: { cta: 'Оставить заявку', nav: ['Услуги', 'О нас', 'Контакты'], servicesLabel: 'Услуги', servicesTitle: ['Что мы', 'делаем'],
+    servicesNote: 'Если вашей задачи нет в списке — всё равно позвоните. Скорее всего, мы с ней справимся или подскажем, к кому обратиться.' },
+  // Задания на фото: что изображено. Кадрирование под место на странице добавляет шаблон.
+  photoStyle: 'Realistic documentary photo, soft daylight, clean modern apartment, natural colours, shallow depth of field. No text, no logos, no watermarks.',
+  photoPrompts: {
+    hero: 'A plumber seen from behind, kneeling at an open kitchen sink cabinet and tightening a copper pipe with a wrench.',
+    about: 'Plumbing tools laid out neatly on a wooden floor next to a toolbox: wrenches, pipe cutter, sealing tape.',
+    about2: 'Close-up of hands in work gloves fitting a new chrome tap on a white washbasin.',
+    band: 'A bright renovated bathroom with a white bathtub, chrome mixer tap and tiled wall.',
+  },
 };

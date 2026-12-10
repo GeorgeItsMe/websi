@@ -1,7 +1,7 @@
 // Шаблон «Мастер»: одностраничный сайт для мастера или сервиса на выезде.
 // Тёплая бумага, тёмно-синий текст, один акцентный цвет; заголовки с курсивным словом.
 // Вход — контент из content.mjs, выход — готовый index.html. Картинки и шрифты лежат рядом в assets/.
-const h = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { h, safeCss, mapUrl, ldJson, footerBy, ribbon, favicon, formJs, strings, placeOf, N_ } from './_shared.mjs';
 const ICON = {
   phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   wa: '<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L4 20.5l1.2-4.2A8.5 8.5 0 1 1 21 12z"/><path d="M9.2 8.8c-.3 1.2.5 2.8 1.9 4.1 1.3 1.3 2.8 2 3.9 1.8l.9-1.3-1.9-1-.8.8c-.800-.300-2-1.5-2.4-2.4l.800-.800-.900-1.9z" stroke-width="1.2"/>',
@@ -13,20 +13,28 @@ const ICON = {
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 
-export const assets = c => ({ ...c.photos, fonts: ['onest.woff2', 'literata-italic.woff2'] });
+export const meta = {
+  key: 'master', name: N_('Мастер'), kind: 'service',
+  about: N_('Светлый сайт для мастеров и сервисов: услуги списком, три шага работы, форма заявки.'),
+  fonts: ['onest.woff2', 'literata-italic.woff2'],
+  // Места под фото: соотношение сторон и как кадрировать. По ним составляются задания на генерацию.
+  slots: {
+    hero: { ratio: '3:4', label: N_('Первый экран'), hint: 'Vertical photo; the main subject is in the centre and lower half.' },
+    about: { ratio: '4:3', label: N_('О нас'), hint: 'Horizontal photo, subject centred.' },
+    band: { ratio: '21:9', label: N_('Широкая полоса'), hint: 'Very wide shot; the lower third is calmer and darker, leaving room for a caption.' },
+  },
+};
 
-export function render(c) {
+export function render(c, { css = '' } = {}) {
   const msg = c.wa || c.tg;
   const msgUrl = c.wa ? c.wa.url : c.tg;
   const msgName = c.wa ? 'WhatsApp' : 'Telegram';
-  const map = c.lat && c.lon ? `https://yandex.ru/map-widget/v1/?ll=${c.lon}%2C${c.lat}&z=16&pt=${c.lon}%2C${c.lat}%2Cpm2rdm` : '';
-  const ld = { '@context': 'https://schema.org', '@type': 'LocalBusiness', name: c.brand, description: c.seo.description, telephone: c.phone?.text,
-    address: c.address ? { '@type': 'PostalAddress', streetAddress: c.address, addressLocality: c.city, addressCountry: 'RU' } : undefined,
-    geo: c.lat && c.lon ? { '@type': 'GeoCoordinates', latitude: c.lat, longitude: c.lon } : undefined,
-    aggregateRating: c.rating ? { '@type': 'AggregateRating', ratingValue: c.rating.value, reviewCount: c.rating.count } : undefined };
+  const map = mapUrl(c); const img = c.img || {};
+  const T = strings(c);
+  const ui = { cta: T('request'), nav: [T('navServices'), T('navAbout'), T('navContacts')], servicesLabel: T('servicesLabel'), servicesTitle: [T('servicesTitleA'), T('servicesTitleB')], servicesNote: '', ...c.ui };
 
   return `<!doctype html>
-<html lang="ru">
+<html lang="${h(c.lang || 'ru')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -34,11 +42,12 @@ export function render(c) {
 <meta name="description" content="${h(c.seo.description)}">
 <meta property="og:title" content="${h(c.seo.title)}">
 <meta property="og:description" content="${h(c.seo.description)}">
-<meta property="og:image" content="assets/hero.webp">
+${img.hero ? `<meta property="og:image" content="${h(img.hero)}">` : ''}
 <meta name="theme-color" content="${c.colors.paper}">
 ${c.preview ? '<meta name="robots" content="noindex">' : ''}
+${favicon(c)}
 <link rel="preload" href="assets/onest.woff2" as="font" type="font/woff2" crossorigin>
-<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
+<script type="application/ld+json">${ldJson(c)}</script>
 <style>
 @font-face{font-family:Onest;src:url(assets/onest.woff2) format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:Literata;src:url(assets/literata-italic.woff2) format("woff2");font-weight:200 900;font-style:italic;font-display:swap}
@@ -158,6 +167,11 @@ footer{border-top:1px solid var(--rule);padding:28px 0 36px;font-size:14.5px;col
 footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
 footer a{color:var(--ink-2);border-bottom:1px solid var(--rule)}
 
+.hero.solo .wrap{grid-template-columns:minmax(0,1fr)}.hero.solo h1{max-width:14em}.hero.solo{padding:clamp(40px,7vw,96px) 0 clamp(8px,2vw,24px)}
+.band.flat{background:var(--ink);color:#fff;padding:clamp(48px,7vw,96px) 0}
+.band.flat p{font:italic 480 clamp(26px,3.6vw,46px)/1.12 Literata,Georgia,serif;letter-spacing:-.02em;max-width:17em}
+.about.solo .wrap{grid-template-columns:minmax(0,1fr)}.about.solo .txt{max-width:44em}
+.svc p:empty{display:none}
 .dock{display:none}
 @media(max-width:900px){
   nav{display:none}
@@ -173,115 +187,113 @@ footer a{color:var(--ink-2);border-bottom:1px solid var(--rule)}
   .dock .btn{height:52px;padding:0 12px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+${safeCss(css)}
 </style>
 </head>
 <body>
-${c.preview ? `<div class="ribbon">Это предварительная версия сайта для <b>«${h(c.brand)}»</b>. Тексты и фото можно поменять.</div>` : ''}
+${ribbon(c, T)}
 <header id="top">
   <div class="wrap bar">
     <a class="logo" href="#top"><i>${h(c.mark)}</i><span>${h(c.brand)}${c.descriptor ? `<small>${h(c.descriptor)}</small>` : ''}</span></a>
-    <nav><a href="#services">Услуги</a><a href="#how">Как работаем</a><a href="#about">О нас</a><a href="#contacts">Контакты</a></nav>
+    <nav>${c.services.length ? `<a href="#services">${h(ui.nav[0])}</a>` : ''}${c.steps.length ? `<a href="#how">${h(T('howLabel'))}</a>` : ''}<a href="#about">${h(ui.nav[1])}</a><a href="#contacts">${h(ui.nav[2])}</a></nav>
     ${c.phone ? `<a class="tel" href="${c.phone.href}">${h(c.phone.text)}</a>` : ''}
-    <a class="btn pri sm" href="#ask">Оставить заявку</a>
+    <a class="btn pri sm" href="#ask">${h(ui.cta)}</a>
   </div>
 </header>
 
 <main>
-<div class="hero"><div class="wrap">
+<div class="hero${img.hero ? '' : ' solo'}"><div class="wrap">
   <div>
     <div class="kicker">${h(c.eyebrow)}</div>
     <h1>${h(c.hero.title[0])} <em>${h(c.hero.title[1])}</em></h1>
     <p class="sub">${h(c.hero.sub)}</p>
     <div class="cta">
-      ${c.phone ? `<a class="btn pri" href="${c.phone.href}">${ic('phone')}Позвонить</a>` : ''}
-      ${msg ? `<a class="btn line" href="${h(msgUrl)}" target="_blank" rel="noopener">${ic(c.wa ? 'wa' : 'tg')}Написать в ${msgName}</a>` : `<a class="btn line" href="#ask">Оставить заявку</a>`}
+      ${c.phone ? `<a class="btn pri" href="${c.phone.href}">${ic('phone')}${h(T('call'))}</a>` : ''}
+      ${msg ? `<a class="btn line" href="${h(msgUrl)}" target="_blank" rel="noopener">${ic(c.wa ? 'wa' : 'tg')}${h(T('writeIn', { app: msgName }))}</a>` : `<a class="btn line" href="#ask">${h(ui.cta)}</a>`}
     </div>
     <div class="trust">
-      ${c.rating ? `<a href="${h(c.rating.url)}" target="_blank" rel="noopener">${ic('star', 'star')}<span><b>${c.rating.value}</b> · ${h(c.rating.countText)} в ${c.rating.where}</span></a>` : ''}
-      ${c.address ? `<span>${ic('pin')}${h([c.city, c.address].filter(Boolean).join(', '))}</span>` : ''}
+      ${c.rating ? `<a href="${h(c.rating.url)}" target="_blank" rel="noopener">${ic('star', 'star')}<span><b>${c.rating.value}</b> · ${h(c.rating.countText)}</span></a>` : ''}
+      ${c.address ? `<span>${ic('pin')}${h(placeOf(c))}</span>` : ''}
       ${c.hours ? `<span>${ic('clock')}${h(c.hours)}</span>` : ''}
     </div>
   </div>
-  <div class="shot">
-    <img src="assets/hero.webp" alt="" width="1400" height="1738" fetchpriority="high">
-    ${c.phone ? `<a class="card" href="${c.phone.href}"><span class="dot">${ic('phone')}</span><span><small>Звоните, ответим</small><b>${h(c.phone.text)}</b></span></a>` : ''}
-  </div>
+  ${img.hero ? `<div class="shot">
+    <img src="${h(img.hero)}" alt="" fetchpriority="high">
+    ${c.phone ? `<a class="card" href="${c.phone.href}"><span class="dot">${ic('phone')}</span><span><small>${h(T('callUs'))}</small><b>${h(c.phone.text)}</b></span></a>` : ''}
+  </div>` : ''}
 </div></div>
 
-<section class="services" id="services"><div class="wrap">
-  <div class="head"><div><div class="kicker">Услуги</div><h2 style="margin-top:14px">Что мы <em>делаем</em></h2></div>
-    <p>Если вашей задачи нет в списке — всё равно позвоните. Скорее всего, мы с ней справимся или подскажем, к кому обратиться.</p></div>
+${c.services.length ? `<section class="services" id="services"><div class="wrap">
+  <div class="head"><div><div class="kicker">${h(ui.servicesLabel)}</div><h2 style="margin-top:14px">${h(ui.servicesTitle[0])} <em>${h(ui.servicesTitle[1])}</em></h2></div>
+    <p>${h(ui.servicesNote)}</p></div>
   <div class="grid">
-    ${c.services.map(([t, d], i) => `<article class="svc"><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${h(t)}</h3><p>${h(d)}</p></article>`).join('\n    ')}
+    ${c.services.map((v, i) => `<article class="svc"><span class="n">${String(i + 1).padStart(2, '0')}</span><h3>${h(v.title)}</h3><p>${h(v.text)}</p></article>`).join('\n    ')}
   </div>
-</div></section>
+</div></section>` : ''}
 
-<section class="band"><figure><img src="assets/band.webp" alt="" loading="lazy" width="1600" height="679"><figcaption><div class="wrap"><p>${h(c.band)}</p></div></figcaption></figure></section>
+${!c.band ? '' : img.band
+  ? `<section class="band"><figure><img src="${h(img.band)}" alt="" loading="lazy"><figcaption><div class="wrap"><p>${h(c.band)}</p></div></figcaption></figure></section>`
+  : `<section class="band flat"><div class="wrap"><p>${h(c.band)}</p></div></section>`}
 
-<section id="how"><div class="wrap">
-  <div class="head"><div><div class="kicker">Как работаем</div><h2 style="margin-top:14px">Три шага <em>до результата</em></h2></div><p></p></div>
+${c.steps.length ? `<section id="how"><div class="wrap">
+  <div class="head"><div><div class="kicker">${h(T('howLabel'))}</div><h2 style="margin-top:14px">${h(T(c.steps.length === 3 ? 'howTitleThree' : 'howTitleSteps'))} <em>${h(T('howTitleAccent'))}</em></h2></div><p></p></div>
   <div class="steps">
-    ${c.steps.map(([t, d]) => `<article class="step"><h3>${h(t)}</h3><p>${h(d)}</p></article>`).join('\n    ')}
+    ${c.steps.map(v => `<article class="step"><h3>${h(v.title)}</h3><p>${h(v.text)}</p></article>`).join('\n    ')}
   </div>
-</div></section>
+</div></section>` : ''}
 
-<section class="about" id="about" style="padding-top:0"><div class="wrap">
-  <img src="assets/about.webp" alt="" loading="lazy" width="900" height="672">
+<section class="about${img.about ? '' : ' solo'}" id="about"${c.steps.length ? ' style="padding-top:0"' : ''}><div class="wrap">
+  ${img.about ? `<img src="${h(img.about)}" alt="" loading="lazy">` : ''}
   <div class="txt">
-    <div class="kicker">О нас</div>
-    <h2>${h(c.brand)}${c.cityIn ? ` <em>в ${h(c.cityIn)}</em>` : ''}</h2>
+    <div class="kicker">${h(T('aboutLabel'))}</div>
+    <h2>${h(c.brand)}${c.inCity ? ` <em>${h(c.inCity)}</em>` : ''}</h2>
     ${c.about.map(p => `<p>${h(p)}</p>`).join('\n    ')}
-    ${c.rating ? `<div class="rate"><span class="v">${c.rating.value}</span><span><span class="stars">${ic('star').repeat(Math.round(c.rating.value))}</span><small>${h(c.rating.countText)} в ${c.rating.where}</small></span><a href="${h(c.rating.url)}" target="_blank" rel="noopener">Читать отзывы${ic('arrow')}</a></div>` : ''}
+    ${c.rating ? `<div class="rate"><span class="v">${c.rating.value}</span><span><span class="stars">${ic('star').repeat(Math.round(c.rating.value))}</span><small>${h(c.rating.countText)}</small></span><a href="${h(c.rating.url)}" target="_blank" rel="noopener">${h(T('readReviews'))}${ic('arrow')}</a></div>` : ''}
   </div>
 </div></section>
 
 <section class="ask" id="ask"><div class="wrap">
   <div>
-    <div class="kicker" style="color:color-mix(in oklab,var(--paper) 60%,var(--ink))">Заявка</div>
+    <div class="kicker" style="color:color-mix(in oklab,var(--paper) 60%,var(--ink))">${h(T('askLabel'))}</div>
     <h2 style="margin-top:14px">${h(c.form.title.split(',')[0])}${c.form.title.includes(',') ? `, <em>${h(c.form.title.split(',').slice(1).join(',').trim())}</em>` : ''}</h2>
-    <p class="lead">Напишите пару слов о задаче — ответим и договоримся о времени. Или просто позвоните.</p>
+    <p class="lead">${h(T('askLead'))}</p>
     <div class="direct">
       ${c.phones.slice(0, 2).map(p => `<a href="${p.href}">${ic('phone')}${h(p.text)}</a>`).join('\n      ')}
     </div>
   </div>
   <form id="form" data-wa="${c.wa ? c.wa.num : ''}" data-tel="${c.phone ? c.phone.href : ''}">
-    <label>Как к вам обращаться<input name="name" autocomplete="name" placeholder="Имя"></label>
-    <label>Что нужно сделать<textarea name="task" rows="4" placeholder="${h(c.form.hint)}" required></textarea></label>
-    <button class="btn acc">${c.wa ? `${ic('wa')}Отправить в WhatsApp` : `${ic('phone')}Позвонить и рассказать`}</button>
-    <small>${c.wa ? 'Откроется WhatsApp с готовым сообщением — останется нажать «Отправить».' : 'Заявки принимаем по телефону.'}</small>
+    <label>${h(T('formName'))}<input name="name" autocomplete="name" placeholder="${h(T('formNamePh'))}"></label>
+    <label>${h(T('formTask'))}<textarea name="task" rows="4" placeholder="${h(c.form.hint)}" required></textarea></label>
+    <button class="btn acc">${c.wa ? `${ic('wa')}${h(T('sendIn', { app: 'WhatsApp' }))}` : `${ic('phone')}${h(T('formCall'))}`}</button>
+    <small>${c.wa ? h(T('formNoteApp', { app: 'WhatsApp' })) : h(T('formNotePhone'))}</small>
   </form>
 </div></section>
 
 <section class="where" id="contacts"><div class="wrap">
   <div>
-    <div class="kicker">Контакты</div>
-    <h2 style="margin-top:14px">Как нас <em>найти</em></h2>
+    <div class="kicker">${h(T('contactsLabel'))}</div>
+    <h2 style="margin-top:14px">${h(T('findUsA'))} <em>${h(T('findUsB'))}</em></h2>
     <dl>
-      ${c.address ? `<div><dt>Адрес</dt><dd>${h([c.city, c.address].filter(Boolean).join(', '))}</dd></div>` : ''}
-      ${c.phones.length ? `<div><dt>Телефон</dt><dd>${c.phones.map(p => `<a href="${p.href}">${h(p.text)}</a>`).join('<br>')}</dd></div>` : ''}
-      ${c.wa || c.tg || c.vk ? `<div><dt>Мессенджеры и соцсети</dt><dd>${[c.wa && `<a href="${h(c.wa.url)}" target="_blank" rel="noopener">WhatsApp</a>`, c.tg && `<a href="${h(c.tg)}" target="_blank" rel="noopener">Telegram</a>`, c.vk && `<a href="${h(c.vk)}" target="_blank" rel="noopener">ВКонтакте</a>`].filter(Boolean).join(' · ')}</dd></div>` : ''}
-      ${c.hours ? `<div><dt>Часы работы</dt><dd>${h(c.hours)}</dd></div>` : ''}
+      ${c.address ? `<div><dt>${h(T('address'))}</dt><dd>${h(placeOf(c))}</dd></div>` : ''}
+      ${c.phones.length ? `<div><dt>${h(T('phone'))}</dt><dd>${c.phones.map(p => `<a href="${p.href}">${h(p.text)}</a>`).join('<br>')}</dd></div>` : ''}
+      ${c.wa || c.tg || c.vk ? `<div><dt>${h(T('messengers'))}</dt><dd>${[c.wa && `<a href="${h(c.wa.url)}" target="_blank" rel="noopener">WhatsApp</a>`, c.tg && `<a href="${h(c.tg)}" target="_blank" rel="noopener">Telegram</a>`, c.vk && `<a href="${h(c.vk)}" target="_blank" rel="noopener">${h(T('vk'))}</a>`].filter(Boolean).join(' · ')}</dd></div>` : ''}
+      ${c.hours ? `<div><dt>${h(T('hours'))}</dt><dd>${h(c.hours)}</dd></div>` : ''}
     </dl>
   </div>
-  ${map ? `<div class="map"><iframe src="${map}" loading="lazy" title="Карта" allowfullscreen></iframe></div>` : ''}
+  ${map ? `<div class="map"><iframe src="${map}" loading="lazy" title="${h(T('map'))}" allowfullscreen></iframe></div>` : ''}
 </div></section>
 </main>
 
-<footer><div class="wrap"><span>© ${new Date().getFullYear()} ${h(c.brand)}${c.city ? ', ' + h(c.city) : ''}</span><span>Сайт сделан в <a href="https://вебси.рф" target="_blank" rel="noopener">вебси</a></span></div></footer>
+<footer><div class="wrap"><span>© ${new Date().getFullYear()} ${h(c.brand)}${c.city ? ', ' + h(c.city) : ''}</span><span>${footerBy(c, T)}</span></div></footer>
 
 <div class="dock">
-  ${c.phone ? `<a class="btn pri" href="${c.phone.href}">${ic('phone')}Позвонить</a>` : ''}
+  ${c.phone ? `<a class="btn pri" href="${c.phone.href}">${ic('phone')}${h(T('call'))}</a>` : ''}
   ${msg ? `<a class="btn acc" href="${h(msgUrl)}" target="_blank" rel="noopener">${ic(c.wa ? 'wa' : 'tg')}${msgName}</a>` : ''}
 </div>
 
 <script>
 addEventListener('scroll', () => document.querySelector('header').classList.toggle('on', scrollY > 8), { passive: true });
-document.getElementById('form').addEventListener('submit', e => {
-  e.preventDefault();
-  const f = e.target, name = f.name.value.trim(), task = f.task.value.trim();
-  if (f.dataset.wa) open('https://wa.me/' + f.dataset.wa + '?text=' + encodeURIComponent('Здравствуйте!' + (name ? ' Меня зовут ' + name + '.' : '') + '\\n' + task), '_blank', 'noopener');
-  else if (f.dataset.tel) location.href = f.dataset.tel;
-});
+${formJs(T)}
 </script>
 </body>
 </html>
