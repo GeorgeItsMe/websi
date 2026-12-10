@@ -18,6 +18,7 @@
 </p>
 
 <p align="center">
+  <a href="#prompt">Install with one prompt</a> ·
   <a href="#run">Quick start</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#keys">Keys</a> ·
@@ -26,8 +27,44 @@
   <a href="CONTRIBUTING.md">Contributing</a>
 </p>
 
+<a id="prompt"></a>
+
+## Install with one prompt
+
+Copy this into Claude Code, Cursor, Codex or any other coding agent that can run commands on your computer. It installs websi, runs the tests and opens the app in your browser.
+
+```text
+Install and start websi on this computer. It is an open-source app that runs locally:
+it finds businesses that have no website and builds each one a site.
+Source: https://github.com/GeorgeItsMe/websi
+
+1. Check that Node.js 22.2 or newer and Google Chrome are installed. If one is missing,
+   tell me how to install it on my system and wait.
+2. Clone the repository into a folder named "websi". If the folder already exists,
+   run "git pull" in it instead.
+3. In that folder run "npm install", then "npm test". The tests need no keys and no
+   network. If a test fails, show me the output and stop.
+4. Start the app in the background with "npm start -- --open", so it keeps running
+   after you reply. It opens http://localhost:4400 in my browser. If the port is
+   taken, add "--port" with a free one.
+5. Tell me the address of the app, how to run my first search (a type of business
+   and a city), and how to stop the app.
+
+API keys are optional, and I add them myself in the app under "Settings and keys".
+Do not ask me for keys, do not change the project's code, and do not install anything
+globally without asking me first.
+```
+
+Rather type the commands yourself? There are three of them in [Quick start](#run).
+
+## See it in 47 seconds
+
 <p align="center">
-  <img src="docs/hero.jpg" alt="The websi app with a list of leads, and a website it built for one of them, on desktop and on a phone">
+  <a href="https://websi-mu.vercel.app/video/websi-announce-en.mp4">
+    <img src="docs/demo.webp" width="860" alt="A 47-second film about websi: a search for Georgian restaurants in Brooklyn, the list of businesses that need a website, a site built for one of them, an edit made by chat, and the message to the owner">
+  </a>
+  <br>
+  <sub>The preview is silent. <a href="https://websi-mu.vercel.app/video/websi-announce-en.mp4"><b>▶ Watch the film with sound</b></a></sub>
 </p>
 
 ## What it is
@@ -35,6 +72,10 @@
 websi is a tool for freelancers and one-person web studios. A lot of local businesses, such as a barber, a plumber or a family restaurant, still have no website, a dead one, or only a social media page. websi finds them on maps, builds each one a real site from its own listing, and drafts the first message to the owner. You send the message yourself; if the owner likes the site, you have a client.
 
 Everything happens on your machine. There is no account, no subscription and no server of ours. Collecting businesses and building sites need no keys at all. The optional extras (AI copy and chat edits, generated photos, one-click publishing) use services you connect with your own keys.
+
+<p align="center">
+  <img src="docs/hero.jpg" alt="The websi app with a list of leads, and a website it built for one of them, on desktop and on a phone">
+</p>
 
 ## What you can do with it
 
